@@ -140,7 +140,13 @@ Tampilan mengikuti **lebar layar** (viewport), bukan jenis perangkat:
 - Formulir pembayaran (pilih outlet, centang titipan yang dibayar) tidak diubah.
 - v2.3.1: angka tidak lagi mepet. Tabel Status tagihan dan Tagihan ditutup memakai susunan: nama outlet di baris atas, lalu Titipan / Dibayar / Sisa dalam tiga kolom lebar; riwayat dan per cara bayar diberi ruang kolom lebih lega. Diuji aman sampai angka ratusan juta di lebar layar 320-390 px.
 
+## Audit rumus dan perapian tampilan (v2.4.x)
+- **Audit otomatis**: 300 skenario acak (titipan, retur, pembayaran sebagian/lebih, tutup tagihan, belanja/pakai/opname bahan, biaya) dicocokkan dengan aturan: pembayaran = alokasi ke titipan + kelebihan; sisa = titipan - dibayar; persediaan awal + pembelian - beban = persediaan akhir = nilai stok; laba rugi (akrual/kas) konsisten dengan menu Biaya dan Laporan; tidak ada NaN/undefined atau tampilan melebar. Alur lengkap lewat layar (daftar sampai ganti PIN) juga lulus.
+- **Perbaikan rumus persediaan**: pada tanggal yang sama belanja dihitung lebih dulu daripada pakai; nilai dibulatkan per transaksi; bahan yang dipakai melebihi stok memakai harga rata-rata seluruh pembelian (bukan nol), dan selisih dengan harga belanja sebenarnya masuk sebagai *Penyesuaian harga bahan* pada bulan belanja dicatat; nilai stok tidak lagi dipotong ke nol sehingga konsisten antar menu. Ada peringatan *Stok minus* di menu Inventori.
+- **Perapian**: Biaya (Per kategori dan Riwayat berbentuk tabel), kepala kartu Outlet (nama, tombol, tiga angka Titipan/Dibayar/Sisa), rincian Laporan (4 kolom, angka lebih lega), kolom tanggal tidak terpotong.
+
 ## Versi
+- **2.4.2** (28 Nov 2026): audit rumus dan alur, perbaikan persediaan, perapian menu Biaya/Outlet/Laporan.
 - **2.3.1** (27 Nov 2026): angka tabel menu Bayar lebih lega dan tidak menempel.
 - **2.3.0** (27 Nov 2026): menu Bayar berbentuk tabel; formulir pembayaran tetap.
 - **2.2.1** (26 Nov 2026): tampilan laptop mengikuti lebar layar sehingga mode "Situs desktop" di HP juga memenuhi layar; HP biasa tetap mobile.

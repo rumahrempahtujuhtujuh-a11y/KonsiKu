@@ -181,14 +181,14 @@ nav:empty{display:none}
 .og{margin-top:8px}.og>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:8px 2px}.og>summary::-webkit-details-marker{display:none}.og>summary::before{content:"\25B8";color:var(--mu);font-size:.8rem;transition:transform .15s}.og[open]>summary::before{transform:rotate(90deg)}.og>summary .gs{margin-left:auto;font-weight:800;font-size:.85rem}
 .og .tb td .x{margin-left:3px;width:30px;height:30px}.og .tb th.n:last-child,.og .tb td.n:last-child{white-space:nowrap}
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;border-radius:12px}
-.tb{width:100%;border-collapse:collapse;font-size:.78rem;line-height:1.3;min-width:300px}
+.tb{width:100%;border-collapse:collapse;font-size:.78rem;line-height:1.3;min-width:0}
 .tb th{background:var(--inp);color:var(--mu);font-weight:700;text-align:left;padding:8px 9px;white-space:nowrap;font-size:.72rem}
 .tb td{padding:8px 9px;border-bottom:1px solid var(--bd);vertical-align:top}
 .tb .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tb tbody tr:nth-child(even) td{background:rgba(127,127,127,.05)}
 .tb tfoot td{font-weight:800;border-bottom:0;border-top:2px solid var(--bd);background:var(--inp)}
 .tb td small{display:block;color:var(--mu);font-size:.7rem}
-.tb td:first-child{white-space:nowrap}.tb .gr{color:var(--gr)}.tb .rd{color:#dc2626}
+.tb td:first-child{white-space:normal}.tb .gr{color:var(--gr)}.tb .rd{color:#dc2626}
 .ch2{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
 .res{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:14px;margin-top:10px;font-weight:800}
 .res.ok{background:rgba(22,163,74,.12);color:#15803d}.res.no{background:rgba(220,38,38,.1);color:#dc2626}
@@ -233,7 +233,7 @@ nav:empty{display:none}
 .bt .ak{font-weight:800;font-size:.84rem}.bt .ak.d{color:#dc2626}.bt .ak.w{color:#d97706}.bt .ak.ok{color:var(--tx)}
 .stp{display:inline-block;padding:1px 6px;border-radius:99px;font-size:.62rem;font-weight:700;background:rgba(34,197,94,.14);color:#15803d}
 .stp.w{background:rgba(245,158,11,.18);color:#b45309}.stp.d{background:rgba(220,38,38,.14);color:#b91c1c}
-.bh th:nth-child(1){width:11%}.bh th:nth-child(2){width:21%}.bh th:nth-child(3){width:15%}.bh th:nth-child(4){width:14%}.bh th:nth-child(5){width:19%}.bh th:nth-child(6){width:58px}.bh td:nth-child(5){padding-right:10px}.bt.rf th:first-child,.bt.rf td:first-child{width:68%}.bt.rf td:first-child{padding-right:4px}.jp{white-space:nowrap}
+.bh th:nth-child(1){width:14%}.bh th:nth-child(2){width:20%}.bh th:nth-child(3){width:15%}.bh th:nth-child(4){width:14%}.bh th:nth-child(5){width:17%}.bh th:nth-child(6){width:52px}.bh td:nth-child(5){padding-right:10px}.bt.rf th:first-child,.bt.rf td:first-child{width:68%}.bt.rf td:first-child{padding-right:4px}.jp{white-space:nowrap}
 .bh td:first-child{width:auto;padding-left:6px;white-space:normal;font-size:.7rem}
 .jp{display:inline-block;padding:2px 6px;border-radius:8px;font-size:.64rem;font-weight:700;background:rgba(34,197,94,.14);color:#15803d}
 .jp.or{background:rgba(249,115,22,.15);color:#c2410c}.jp.bl{background:rgba(59,130,246,.15);color:#1d4ed8}.jp.g0{background:rgba(100,116,139,.15);color:#475569}
@@ -308,9 +308,9 @@ nav:empty{display:none}
 @keyframes kdf{from{opacity:0}}@keyframes kdp{from{opacity:0;transform:scale(.92)}}
 
 /* ===== Perbaikan: nominal laba bersih tidak terpotong ===== */
-.lrt th:first-child,.lrt td:first-child{width:38%}
-.lrt th.n,.lrt td.n{width:31%}
-.lrt tfoot td.n{font-size:.85rem;white-space:nowrap;padding-right:6px}
+.lrt th:first-child,.lrt td:first-child{width:36%}
+.lrt th.n,.lrt td.n{width:32%}
+.lrt tfoot td.n{font-size:clamp(.7rem,3.4vw,.85rem);white-space:nowrap;padding-right:6px}
 /* ===== Tampilan laptop / layar lebar =====
    Mengikuti lebar layar (viewport): di bawah 768 px = tampilan mobile; 768-1099 px = konten lebar dengan menu di bawah
    (termasuk mode "Situs desktop" di HP yang berlebar 980 px); mulai 1100 px = sidebar kiri seperti aplikasi desktop. */
@@ -381,11 +381,41 @@ nav:empty{display:none}
 .bym th:nth-child(1){width:27%}.bym th:nth-child(2){width:19%}.bym th:nth-child(3){width:36%}.bym th:nth-child(4){width:18%}
 .bym td{padding:11px 4px 11px 8px}.bym td.n{padding-right:12px}
 /* riwayat */
-.byh th:nth-child(1){width:14%}.byh th:nth-child(2){width:29%}.byh th:nth-child(3){width:36%}.byh th:nth-child(4){width:21%}
+.byh th:nth-child(1){width:19%}.byh th:nth-child(2){width:26%}.byh th:nth-child(3){width:33%}.byh th:nth-child(4){width:22%}
 .byh td{padding:11px 4px 11px 8px;vertical-align:top}.byh td:first-child{font-size:.74rem;padding-left:8px}
 .byh td b{display:block;margin-bottom:4px}.byh td small{display:block;color:var(--mu);font-size:.7rem;margin-top:4px}
 .byh td.n{padding-left:2px;padding-right:6px;font-size:clamp(.7rem,3.5vw,.84rem)}
 .byt .ac{white-space:nowrap;text-align:right;padding:8px 6px 4px 0}.byt .ac .x{width:24px;height:24px;padding:3px;margin:0 0 0 3px}.byt .ac .x svg{width:15px;height:15px}
+
+/* ===== Perapian tampilan v2.4 ===== */
+.byk th:nth-child(1){width:52%}.byk th:nth-child(2){width:31%}.byk th:nth-child(3){width:17%}
+.byk td:first-child{padding:11px 6px 11px 8px}.byk td.n{padding-right:10px}
+.byk td b{display:block;font-size:.82rem;line-height:1.25;margin-bottom:6px}
+.byk .tr{height:6px;margin:0}
+.ouh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.ouh .who{min-width:0;gap:12px}.onm b{display:block;font-size:1.02rem;line-height:1.25}.onm .m{margin-top:2px}
+.oac{display:flex;gap:6px;flex:none}.oac .x{width:32px;height:32px}
+.ous{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.ous>div{background:var(--inp);border-radius:14px;padding:9px 10px;min-width:0}
+.ous span{display:block;font-size:.68rem;font-weight:700;color:var(--mu);letter-spacing:.03em;text-transform:uppercase;margin-bottom:3px}
+.ous b{display:block;font-size:clamp(.78rem,3.9vw,.96rem);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ous b.gr{color:#15803d}.ous b.rd{color:#dc2626}.ous b.ok{color:var(--gr)}
+.ouf{display:flex;justify-content:flex-end;margin-bottom:6px}
+.og .tb{table-layout:fixed;min-width:0}
+.og .tb th:nth-child(1){width:18%}.og .tb th:nth-child(2){width:24%}.og .tb th:nth-child(3){width:10%}.og .tb th:nth-child(4){width:26%}.og .tb th:nth-child(5){width:22%}
+.og .tb td:first-child{white-space:normal}
+.og .tb td.n{white-space:nowrap;padding-left:2px}
+.og .tb td:last-child{padding-right:8px;text-align:right}.og .tb td .x{width:24px;height:24px;padding:4px;margin:0 0 0 2px}.og .tb td .x svg{width:15px;height:15px}
+.bt th{padding-left:3px;padding-right:3px}.bt th:first-child{padding-left:8px}
+.bst th:nth-child(1){width:27%}.bst th:nth-child(2){width:12%}.bst th:nth-child(3){width:14%}.bst th:nth-child(4){width:14%}.bst th:nth-child(5){width:18%}.bst th:nth-child(6){width:15%}
+.lcl{table-layout:fixed;min-width:0;width:100%}
+.lcl th:nth-child(1){width:17%}.lcl th:nth-child(2){width:26%}.lcl th:nth-child(3){width:27%}.lcl th:nth-child(4){width:30%}
+.lcl td:first-child{white-space:nowrap}
+.lcl td.n{white-space:nowrap;padding-left:2px;padding-right:8px;font-variant-numeric:tabular-nums}
+.lcl td.n small{display:block;margin-top:2px;font-weight:600}
+.lcl td.n .gr{font-weight:700}
+.lcl tfoot td.n{font-size:clamp(.72rem,3.6vw,.85rem)}
+.bh th,.bh td{padding-left:3px;padding-right:3px}.bh th:first-child,.bh td:first-child{padding-left:6px}.bh td.n{padding-right:4px}
 </style>
 </head>
 <body>
@@ -550,7 +580,7 @@ async function boot(){
     S=L;REV=lr;dirty=ld;norm();render();setStat('Offline: memakai salinan di perangkat ini')
   }else fail((res&&res.j&&res.j.error)||'Tidak bisa terhubung. Periksa internet.');
 }
-const APP_V='2.3.1',APP_D='26 Nov 2026';
+const APP_V='2.4.2',APP_D='26 Nov 2026';
 let tab='home',pre=0,msg='',per='bln';
 const act=o=>o.items.filter(i=>!i.c);
 // Titipan: qty = dititipkan, sold = terjual, ret = retur. Tagihan dihitung dari yang terjual. Data lama (tanpa sold) dianggap terjual semua. Sisa di outlet = titipan - terjual - retur.
@@ -633,7 +663,10 @@ function out(){
       const tt=L.reduce((a,i)=>a+iv(i),0),sis=bl.reduce((a,i)=>a+(left.get(i)||0),0);
       return `<div class="om"><div class="omh"><b>${MN(ym)}</b><span class="m">Rp ${rp(tt)}${sis>0?' · sisa Rp '+rp(sis):' · lunas'}</span></div>`+
         (bl.length?grp(oi,o,ym,'b','Belum lunas',bl,left,true):'')+(ln.length?grp(oi,o,ym,'l','Lunas',ln,left,false):'')+`</div>`}).join('');
-    return `<div class="c" style="margin-bottom:12px"><div class="row" style="padding-top:0"><div class="who">${av(oi,o.name)}<div><b>Outlet ${esc(o.name)}</b><button class="x" data-a="edito" data-o="${oi}" aria-label="Ubah nama outlet">${ic('edit')}</button><button class="x" data-a="delo" data-o="${oi}" aria-label="Hapus outlet">${ic('trash')}</button><div class="m">${act(o).length} entri berjalan</div></div></div><div style="text-align:right"><b style="color:var(--gr)">Rp ${rp(tot(o))}</b><div class="m">Sisa Rp ${rp(tot(o)-paid(oi))}</div><div><button class="btn s" data-a="add" data-o="${oi}" style="margin-top:4px;padding:6px 10px">${ic3('plus')}Titipan</button></div></div></div>`+(body||'<span class="d">Belum ada titipan.</span>')+`</div>`}).join('');
+    const pd_=paid(oi),sl=tot(o)-pd_;
+    return `<div class="c" style="margin-bottom:12px"><div class="ouh"><div class="who">${av(oi,o.name)}<div class="onm"><b>Outlet ${esc(o.name)}</b><div class="m">${act(o).length} entri berjalan</div></div></div><div class="oac"><button class="x" data-a="edito" data-o="${oi}" aria-label="Ubah nama outlet">${ic('edit')}</button><button class="x" data-a="delo" data-o="${oi}" aria-label="Hapus outlet">${ic('trash')}</button></div></div>
+    <div class="ous"><div><span>Titipan</span><b>${rp(tot(o))}</b></div><div><span>Dibayar</span><b class="gr">${rp(pd_)}</b></div><div><span>Sisa</span><b class="${sl>0?'rd':'ok'}">${sl<0?'−':''}${rp(Math.abs(sl))}</b></div></div>
+    <div class="ouf"><button class="btn s" data-a="add" data-o="${oi}">${ic3('plus')}Tambah titipan</button></div>`+(body||'<span class="d">Belum ada titipan.</span>')+`</div>`}).join('');
 }
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('og'))FOLD[d.dataset.k]=d.open},true);
 function report(){
@@ -668,20 +701,23 @@ function ctext(c){const o=S.outlets[c.oi],p=c.p;let t='Bismillah,  rekap titipan
 const KAT=['Kemasan','Upah / gaji','Transport / BBM','Listrik, gas, air','Sewa','Promosi','Peralatan','Lain-lain'];
 const PLB={bln:'bulan ini','7':'7 hari terakhir',all:'semua waktu'};
 const inPer=d=>{const n=new Date(),l=new Date(n);l.setDate(l.getDate()-6);return per==='bln'?d.startsWith(iso(n).slice(0,7)):per==='7'?d>=iso(l):true};
-const sd=x=>{const t=pd(x);return t.getDate()+' '+MS[t.getMonth()]};
+const sd=x=>{const t=pd(x);return t.getDate()+'\u00a0'+MS[t.getMonth()]};
 const chipsP=()=>`<div class="chips">${[['bln','Bulan ini'],['7','7 hari'],['all','Semua']].map(([k,l])=>`<button class="chip ${per===k?'on':''}" data-a="per" data-p="${k}">${l}</button>`).join('')}</div>`;
 const biayaP=()=>(S.biaya||[]).filter(x=>inPer(x.date));
 function biaya(){
   const L=[...biayaP()].sort((a,b)=>b.date.localeCompare(a.date)),TO=L.reduce((a,x)=>a+x.amt,0),K={};
-  const PI=invPer(pstart(),'9999-12-31'),ad=PI.adjM-PI.adjP,TB=PI.use+PI.waste+ad,T=TO+TB;
+  const PI=invPer(pstart(),'9999-12-31'),ad=PI.adjM-PI.adjP,TB=PI.beban,T=TO+TB;
   L.forEach(x=>{K[x.kat]=(K[x.kat]||0)+x.amt});
-  const rows=[...Object.entries(K).map(([k,v])=>({l:k,v})),{l:'Bahan baku terpakai (otomatis)',v:PI.use},{l:'Bahan rusak / terbuang (otomatis)',v:PI.waste},{l:'Selisih opname (otomatis)',v:ad}].filter(r=>Math.abs(r.v)>0.5).sort((a,b)=>b.v-a.v).map(r=>({...r,t:(r.v<0?'−':'')+'Rp '+rp(Math.abs(r.v))+(T>0?' · '+Math.round(Math.abs(r.v)/T*100)+'%':'')}));
+  const rows=[...Object.entries(K).map(([k,v])=>({l:k,v})),{l:'Bahan baku terpakai (otomatis)',v:PI.use},{l:'Bahan rusak / terbuang (otomatis)',v:PI.waste},{l:'Selisih opname (otomatis)',v:ad},{l:'Penyesuaian harga bahan (otomatis)',v:PI.tu}].filter(r=>Math.abs(r.v)>0.5).sort((a,b)=>b.v-a.v).map(r=>({...r,t:(r.v<0?'−':'')+'Rp '+rp(Math.abs(r.v))+(T>0?' · '+Math.round(Math.abs(r.v)/T*100)+'%':'')}));
+  const pcs=r=>T>0?Math.min(100,Math.round(Math.abs(r.v)/T*100)):0;
+  const tk=rows.length?`<div class="tw"><table class="tb byt bym byk"><thead><tr><th>Kategori</th><th class="n">Jumlah (Rp)</th><th class="n">%</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${esc(r.l)}</b><div class="tr"><i style="width:${pcs(r)}%"></i></div></td><td class="n ${r.v<0?'gr':''}">${r.v<0?'−':''}${rp(Math.abs(r.v))}</td><td class="n">${pcs(r)}%</td></tr>`).join('')}</tbody><tfoot><tr><td>Total beban</td><td class="n">${rp(T)}</td><td class="n">100%</td></tr></tfoot></table></div>`:'';
+  const th=L.length?`<div class="tw"><table class="tb byt byh"><thead><tr><th>Tgl</th><th>Kategori</th><th class="n">Jumlah (Rp)</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td>${sd(x.date)}</td><td><b>${esc(x.kat)}</b>${x.ket?`<small>${esc(x.ket)}</small>`:''}</td><td class="n">${rp(x.amt)}</td><td class="ac"><button class="x" data-a="bedit" data-id="${x.id}" aria-label="Ubah biaya">${ic('edit')}</button><button class="x" data-a="bdel" data-id="${x.id}" aria-label="Hapus biaya">${ic('trash')}</button></td></tr>`).join('')}</tbody><tfoot><tr><td colspan="2">Total biaya operasional</td><td class="n">${rp(TO)}</td><td></td></tr></tfoot></table></div>`:'<span class="d">Belum ada biaya pada periode ini.</span>';
   return `<h1>Biaya</h1><p class="sub">Catat biaya operasional di sini. Bahan baku terpakai terhitung otomatis dari Inventori</p>
   <div class="hero"><small>${ic('cash')}Total beban usaha ${PLB[per]}</small><div class="hv">Rp ${rp(T)}</div><div class="hd2"><span>Operasional Rp ${rp(TO)}</span><span>Bahan baku Rp ${rp(TB)}</span><span>${L.length} catatan</span></div></div>
   ${chipsP()}<div class="acts"><button class="btn p" data-a="addbya">${ic3('plus')}Catat biaya</button></div>
   ${msg?`<p><b>${msg}</b></p>`:''}
-  ${rows.length?`<div class="sec">Per kategori</div><div class="c">${hb(rows)}<div class="d" style="margin-top:10px">Rumus: Total beban = Biaya operasional + Bahan baku terpakai + Bahan rusak ± Selisih opname. Belanja bahan tidak dihitung sebagai biaya karena masuk persediaan (aset); baru menjadi beban saat bahan dipakai.</div></div>`:''}
-  <div class="sec">Riwayat biaya operasional</div><div class="c">${L.length?L.map(x=>`<div class="row"><div><b>${esc(x.kat)}</b><div class="m">${fd(x.date)}${x.ket?' · '+esc(x.ket):''}</div></div><div style="text-align:right">Rp ${rp(x.amt)}<button class="x" data-a="bedit" data-id="${x.id}" aria-label="Ubah biaya">${ic('edit')}</button><button class="x" data-a="bdel" data-id="${x.id}" aria-label="Hapus biaya">${ic('trash')}</button></div></div>`).join(''):'<span class="d">Belum ada biaya pada periode ini.</span>'}</div>${labaRugi()}`}
+  ${rows.length?`<div class="sec">Per kategori</div><div class="c">${tk}<div class="d" style="margin-top:8px">Total beban = biaya operasional + bahan baku terpakai + rusak ± selisih opname. Belanja bahan tidak dihitung sebagai biaya (masuk persediaan); baru menjadi beban saat bahan dipakai.</div></div>`:''}
+  <div class="sec">Riwayat biaya operasional</div><div class="c">${th}</div>${labaRugi()}`}
 let LRM='';
 const MNm=ym=>ML[+ym.slice(5,7)-1]+' '+ym.slice(0,4);
 // Hitung laba rugi satu bulan (default: bulan berjalan). Pendapatan = pembayaran masuk; beban = biaya + bahan baku terpakai (belanja bahan menambah persediaan, bukan beban); piutang aktif hanya informasi.
@@ -698,6 +734,7 @@ function lrCalc(){
   P.useRows.forEach(r=>hpp.push({date:'9',l:'Bahan baku terpakai — '+r.nama+' ('+fq(r.qty)+' '+r.sat+')',v:r.v}));
   P.wasteRows.forEach(r=>hpp.push({date:'9',l:'Bahan rusak / terbuang — '+r.nama+' ('+fq(r.qty)+' '+r.sat+')',v:r.v}));
   if(Math.abs(P.adjM-P.adjP)>0.5)hpp.push({date:'9',l:P.adjM>P.adjP?'Selisih opname (stok kurang)':'Selisih opname (stok lebih)',v:P.adjM-P.adjP});
+  if(Math.abs(P.tu)>0.5)hpp.push({date:'9',l:'Penyesuaian harga bahan (pemakaian dicatat sebelum belanja)',v:P.tu});
   const opr=(S.biaya||[]).filter(x=>x.date.startsWith(ym)).map(x=>({date:x.date,l:x.kat+(x.ket?' — '+x.ket:'')+' — '+sd(x.date),v:x.amt})).sort(by);
   const pv=S.outlets.map((o,oi)=>({l:'Tagihan — '+o.name,v:Math.max(0,due(oi))})).filter(x=>x.v>0);
   const sm=a=>a.reduce((t,x)=>t+x.v,0),TI=sm(inc),THP=sm(hpp),TOP=sm(opr),TE=THP+TOP;
@@ -841,7 +878,8 @@ function rep(){
   const list=[...cl].sort((a,b)=>b.p.date.localeCompare(a.p.date));
   const t1=list.length?tb([['Tanggal'],['Outlet'],['Cara'],['Jumlah','n']],list.map(c=>`<tr><td>${sd(c.p.date)}</td><td>${esc(short(S.outlets[c.oi].name))}</td><td>${esc(c.p.m||'Tunai')}</td><td class="n">${rp(c.p.amt)}</td></tr>`).join(''),`<tr><td colspan="3">Total masuk</td><td class="n">${rp(IN)}</td></tr>`):'<div class="c"><span class="d">Belum ada pembayaran yang masuk pada periode ini.</span></div>';
   const t2=list.length?tb([['Cara bayar'],['Transaksi','n'],['Jumlah','n']],Object.entries(M).sort((a,b)=>b[1].v-a[1].v).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${v.n}x</td><td class="n">${rp(v.v)}</td></tr>`).join(''),`<tr><td>Total</td><td class="n">${list.length}x</td><td class="n">${rp(IN)}</td></tr>`):'';
-  const clusters=list.map(c=>{const p=c.p;return `<div class="c" style="margin-bottom:12px"><div class="ch2"><div class="who">${av(c.oi,S.outlets[c.oi].name)}<div><b class="serif" style="font-size:1.02rem">Outlet ${esc(S.outlets[c.oi].name)}</b><div class="m">Dibayar ${fd(p.date)} · ${esc(p.m||'Tunai')}${p.ket?' · '+esc(p.ket):''}</div></div></div><div style="text-align:right"><b style="color:var(--gr)">Rp ${rp(p.amt)}</b>${c.cid?'<div><span class="tag">ditutup</span></div>':''}</div></div>${tb([['Tgl'],['Produk'],['Subtotal','n'],['Dibayar','n'],['Sisa','n']],c.L.map(l=>`<tr><td>${sd(l.i.date)}</td><td>${esc(l.i.prod)}<small>${sq(l.i)} x Rp ${rp(l.i.price)}</small></td><td class="n">${rp(l.full)}</td><td class="n gr">${rp(l.u)}</td><td class="n ${l.rest>0?'rd':''}">${l.rest>0?rp(l.rest):'<small>'+note(l)+'</small>'}</td></tr>`).join('')+(c.lebih>0?`<tr><td colspan="3">Kelebihan bayar</td><td class="n" colspan="2">${rp(c.lebih)}</td></tr>`:''),`<tr><td colspan="3">Total dibayar</td><td class="n" colspan="2">${rp(p.amt)}</td></tr>`)}<div class="acts" style="margin:10px 0 0"><button class="btn s" data-a="copyc" data-id="${p.id}">${ic3('copy')}Salin rekap</button>${c.cid?'':`<button class="btn s" data-a="pedit" data-id="${p.id}">Ubah pembayaran</button>`}</div></div>`}).join('');
+  const LC=(f,...a)=>f(...a).replace('<table class="tb">','<table class="tb lcl">');
+  const clusters=list.map(c=>{const p=c.p;return `<div class="c" style="margin-bottom:12px"><div class="ch2"><div class="who">${av(c.oi,S.outlets[c.oi].name)}<div><b class="serif" style="font-size:1.02rem">Outlet ${esc(S.outlets[c.oi].name)}</b><div class="m">Dibayar ${fd(p.date)} · ${esc(p.m||'Tunai')}${p.ket?' · '+esc(p.ket):''}</div></div></div><div style="text-align:right;white-space:nowrap"><b style="color:var(--gr)">Rp ${rp(p.amt)}</b>${c.cid?'<div><span class="tag">ditutup</span></div>':''}</div></div>${LC(tb,[['Tgl'],['Produk'],['Subtotal','n'],['Dibayar / sisa','n']],c.L.map(l=>`<tr><td>${sd(l.i.date)}</td><td>${esc(l.i.prod)}<small>${sq(l.i)} x Rp ${rp(l.i.price)}</small></td><td class="n">${rp(l.full)}</td><td class="n"><span class="gr">${rp(l.u)}</span><small class="${l.rest>0?'rd':''}">${l.rest>0?'sisa '+rp(l.rest):note(l)}</small></td></tr>`).join('')+(c.lebih>0?`<tr><td colspan="3">Kelebihan bayar</td><td class="n">${rp(c.lebih)}</td></tr>`:''),`<tr><td colspan="3">Total dibayar</td><td class="n">${rp(p.amt)}</td></tr>`)}<div class="acts" style="margin:10px 0 0"><button class="btn s" data-a="copyc" data-id="${p.id}">${ic3('copy')}Salin rekap</button>${c.cid?'':`<button class="btn s" data-a="pedit" data-id="${p.id}">Ubah pembayaran</button>`}</div></div>`}).join('');
   const bRows=Object.entries(KT).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${rp(v)}</td></tr>`).join('')+(Math.abs(BB)>0.5?`<tr><td>Bahan baku terpakai<small>dihitung saat bahan dipakai, bukan saat dibeli</small></td><td class="n">${rp(BB)}</td></tr>`:'');
   const bDet=[...BM.map(x=>({date:x.date,k:x.kat,ket:x.ket||'',v:x.amt})),...PI.useRows.map(r=>({date:'',k:'Bahan terpakai',ket:r.nama+' '+fq(r.qty)+' '+r.sat,v:r.v})),...PI.wasteRows.map(r=>({date:'',k:'Bahan rusak',ket:r.nama+' '+fq(r.qty)+' '+r.sat,v:r.v}))].sort((a,b)=>b.date.localeCompare(a.date));
   return `<h1>Laporan</h1><p class="sub">Pembayaran masuk, rincian titipan, dan biaya</p>${chipsP()}${cl.length?`<div class="acts"><button class="btn p" data-a="copyall">${ic3('copy')}Salin semua rekap</button></div>`:''}${msg?`<p><b>${msg}</b></p>`:''}
@@ -917,27 +955,41 @@ const sg=n=>(n<0?'−':'')+'Rp '+rp(Math.abs(n));
 function inP(d){if(per==='all')return true;const t=new Date();return per==='bln'?d.startsWith(iso(t).slice(0,7)):d>=iso(new Date(t.getTime()-6*864e5))}
 let GS={m:'',id:'',w:0};
 // Persediaan memakai metode rata-rata bergerak (moving average): belanja menambah nilai persediaan (aset); beban baru timbul saat bahan dipakai.
+// Urutan hitung: tanggal, lalu masuk sebelum keluar pada tanggal yang sama. Nilai dibulatkan ke rupiah per transaksi sehingga jumlah baris = total.
+// Bila bahan dipakai melebihi stok (mis. belanja belum dicatat), biaya sementara memakai harga rata-rata seluruh pembelian bahan itu.
+// Saat belanjanya dicatat, selisih antara biaya perkiraan dan harga belanja sebenarnya masuk sebagai "penyesuaian harga" (tu) pada bulan belanja itu.
 function invEng(){const B={},C={},T=[];
-  (S.bahan||[]).forEach(b=>{let q=0,v=0,la=0;
-    const L=(S.mov||[]).map((x,i)=>({x,i})).filter(o=>o.x.b===b.id).sort((a,c)=>a.x.date.localeCompare(c.x.date)||a.i-c.i);
-    for(const{x,i}of L){const k=x.id||('i'+i);let val;
-      if(x.t==='in'){const avg=q>0&&v>0?v/q:la;val=x.adj?x.qty*avg:(+x.total||0);q+=x.qty;v+=val;if(q>0)la=v/q}
-      else{const avg=q>0?v/q:la;val=x.qty*avg;q-=x.qty;v-=val;if(Math.abs(q)<1e-9){q=0;v=0}else if(q>0)la=v/q}
-      C[k]=val;T.push({b:b.id,x,val,after:v})}
-    B[b.id]={q:r3(q),v,avg:q>0?v/q:la}});
+  (S.bahan||[]).forEach(b=>{let q=0,v=0;
+    const mv=(S.mov||[]).map((x,i)=>({x,i})).filter(o=>o.x.b===b.id),pu=mv.filter(o=>o.x.t==='in'&&!o.x.adj),pq=pu.reduce((a,o)=>a+o.x.qty,0),pv=pu.reduce((a,o)=>a+(+o.x.total||0),0);
+    let la=pq>0?pv/pq:0;
+    mv.sort((a,c)=>a.x.date.localeCompare(c.x.date)||(a.x.t===c.x.t?0:a.x.t==='in'?-1:1)||a.i-c.i);
+    for(const{x,i}of mv){const k=x.id||('i'+i);let val,tu=0;
+      if(x.t==='in'){
+        const P=x.adj?Math.round(x.qty*(q>1e-9&&v>0?v/q:la)):Math.round(+x.total||0);val=P;
+        if(q<-1e-9){const d=-q,off=Math.min(x.qty,d),u=v/q,est=Math.round(off*u),act=Math.round(P*off/x.qty);tu=act-est;
+          if(x.qty>d+1e-9){q=x.qty-d;v=P-act}else if(x.qty>=d-1e-9){q=0;v=0}else{q=-(d-x.qty);v=-Math.round((d-x.qty)*u)}}
+        else{q+=x.qty;v+=P}}
+      else{
+        if(q>1e-9&&v>0){
+          if(x.qty<q-1e-9){val=Math.round(x.qty*v/q);q-=x.qty;v-=val}
+          else{const sh=x.qty-q;val=v+Math.round(sh*la);q=-sh;v=-Math.round(sh*la);if(sh<1e-9){q=0;v=0}}}
+        else{const u=q<-1e-9?v/q:la;val=Math.round(x.qty*u);q-=x.qty;v-=val}}
+      if(q>1e-9&&v>0)la=v/q;
+      C[k]=val;T.push({b:b.id,x,val,tu,after:v})}
+    B[b.id]={q:r3(q),v,avg:q>1e-9&&v>0?v/q:la}});
   return{B,C,T}}
 // Roll-forward persediaan untuk rentang tanggal [from,to]: awal + pembelian - terpakai +/- selisih = akhir
-function invPer(from,to){const E=invEng(),last={},R={open:0,buy:0,awal:0,use:0,waste:0,adjP:0,adjM:0,close:0,useR:{},wasteR:{}};
+function invPer(from,to){const E=invEng(),last={},R={open:0,buy:0,awal:0,use:0,waste:0,adjP:0,adjM:0,tu:0,close:0,useR:{},wasteR:{}};
   E.T.forEach(t=>{const x=t.x,d=x.date;
     if(d<from){last[t.b]=t.after;return}if(d>to)return;
-    if(x.t==='in'){if(x.adj)R.adjP+=t.val;else if(x.awal)R.awal+=t.val;else R.buy+=t.val}
+    if(x.t==='in'){R.tu+=t.tu||0;if(x.adj)R.adjP+=t.val;else if(x.awal)R.awal+=t.val;else R.buy+=t.val}
     else if(x.adj)R.adjM+=t.val;
     else{const u=!x.jenis||x.jenis==='Pemakaian produksi',M=u?R.useR:R.wasteR;(M[t.b]=M[t.b]||{q:0,v:0});M[t.b].q+=x.qty;M[t.b].v+=t.val;if(u)R.use+=t.val;else R.waste+=t.val}});
   R.open=Object.values(last).reduce((a,v)=>a+v,0);
-  R.beban=R.use+R.waste+R.adjM-R.adjP;R.close=R.open+R.buy+R.awal-R.beban;
+  R.beban=R.use+R.waste+R.adjM-R.adjP+R.tu;R.close=R.open+R.buy+R.awal-R.beban;
   const rows=M=>Object.entries(M).map(([id,o])=>{const b=bn(id);return{nama:b.nama,sat:b.sat,qty:r3(o.q),v:o.v}}).filter(r=>r.v>0.5||r.qty>0);
   R.useRows=rows(R.useR);R.wasteRows=rows(R.wasteR);return R}
-function stock(){S.bahan=S.bahan||[];S.mov=S.mov||[];const E=invEng();return S.bahan.map(b=>{const m=S.mov.filter(x=>x.b===b.id),qi=m.filter(x=>x.t==='in').reduce((s,x)=>s+x.qty,0),qo=m.filter(x=>x.t==='out').reduce((s,x)=>s+x.qty,0),B=E.B[b.id]||{v:0,avg:0};return{...b,qi,qo,sisa:r3(qi-qo),avg:B.avg,nilai:Math.max(0,B.v)}})}
+function stock(){S.bahan=S.bahan||[];S.mov=S.mov||[];const E=invEng();return S.bahan.map(b=>{const m=S.mov.filter(x=>x.b===b.id),qi=m.filter(x=>x.t==='in').reduce((s,x)=>s+x.qty,0),qo=m.filter(x=>x.t==='out').reduce((s,x)=>s+x.qty,0),B=E.B[b.id]||{v:0,avg:0};return{...b,qi,qo,sisa:r3(qi-qo),avg:B.avg,nilai:B.v}})}
 const bn=id=>(S.bahan.find(b=>b.id===id)||{nama:'(dihapus)',sat:''});
 function bsum(){const st=stock(),exp=S.mov.filter(x=>x.t==='in'&&!x.awal&&!x.adj&&inP(x.date)).reduce((s,x)=>s+x.total,0),om=S.outlets.reduce((s,o)=>s+o.items.filter(i=>inP(i.date)).reduce((a,i)=>a+iv(i),0),0);return{st,exp,om,sal:om-exp}}
 const rc=n=>{const a=Math.abs(n),f=x=>(Math.round(x*10)/10).toString().replace('.',',');return (n<0?'−':'')+(a>=1e6?f(a/1e6)+' jt':a>=1e4?Math.round(a/1e3)+' rb':rp(a))};
@@ -964,14 +1016,15 @@ function bahan(){
   const exp=byb.reduce((s,r)=>s+r.v,0);
   const sts=b=>b.sisa<0?['Minus','d']:b.sisa<=0?['Habis','d']:b.sisa<=(b.min||0)?['Menipis','w']:['Aman','ok'];
   const qa=(a,ic_,t,c)=>`<button class="qa ${c}" data-a="${a}">${ic3(ic_)}${t}</button>`;
-  const t1=`<div class="tw"><table class="tb bt"><thead><tr><th>Bahan</th><th class="n">Awal</th><th class="n">Masuk</th><th class="n">Keluar</th><th class="n">Opname</th><th class="n">Akhir</th></tr></thead><tbody>${M.map(({b,m})=>{const k=sts(b);return `<tr class="st-${k[1]}" data-a="kst" data-id="${b.id}"><td><b>${esc(b.nama)}</b><small>${esc(b.sat)} · <span class="stp ${k[1]}">${k[0]}</span></small></td><td class="n">${m.a?fq(m.a):'<span class="z0">–</span>'}</td><td class="n gr">${m.i?'+'+fq(m.i):'<span class="z0">–</span>'}</td><td class="n or">${m.o?'−'+fq(m.o):'<span class="z0">–</span>'}</td><td class="n bl">${fs(m.j,fq)}</td><td class="n ak ${k[1]}">${fq(m.z)}</td></tr>`}).join('')}</tbody></table></div><div class="d" style="margin-top:8px">Ketuk baris untuk membuka kartu stok. Rumus: Awal + Masuk − Keluar ± Opname = Akhir (${PL[per]}).</div>`;
+  const t1=`<div class="tw"><table class="tb bt bst"><thead><tr><th>Bahan</th><th class="n">Awal</th><th class="n">Masuk</th><th class="n">Keluar</th><th class="n">Opname</th><th class="n">Akhir</th></tr></thead><tbody>${M.map(({b,m})=>{const k=sts(b);return `<tr class="st-${k[1]}" data-a="kst" data-id="${b.id}"><td><b>${esc(b.nama)}</b><small>${esc(b.sat)} · <span class="stp ${k[1]}">${k[0]}</span></small></td><td class="n">${m.a?fq(m.a):'<span class="z0">–</span>'}</td><td class="n gr">${m.i?'+'+fq(m.i):'<span class="z0">–</span>'}</td><td class="n or">${m.o?'−'+fq(m.o):'<span class="z0">–</span>'}</td><td class="n bl">${fs(m.j,fq)}</td><td class="n ak ${k[1]}">${fq(m.z)}</td></tr>`}).join('')}</tbody></table></div><div class="d" style="margin-top:8px">Ketuk baris untuk membuka kartu stok. Rumus: Awal + Masuk − Keluar ± Opname = Akhir (${PL[per]}).</div>`;
   const rr=(l,v,c)=>`<tr><td>${l}</td><td class="n ${c||''}">${v}</td></tr>`;
-  const t4=`<div class="tw"><table class="tb bt rf"><thead><tr><th>Persediaan (Rp)</th><th class="n">Nilai</th></tr></thead><tbody>${rr('Persediaan awal',rp(P.open))}${rr('+ Pembelian bahan',rp(P.buy),'gr')}${P.awal>0.5?rr('+ Stok awal dicatat',rp(P.awal),'gr'):''}${rr('− Bahan terpakai (produksi)',rp(P.use),'or')}${P.waste>0.5?rr('− Rusak / terbuang',rp(P.waste),'or'):''}${Math.abs(ad)>0.5?rr((ad>0?'− ':'+ ')+'Selisih opname',rp(Math.abs(ad)),ad>0?'or':'gr'):''}</tbody><tfoot><tr><td>= Persediaan akhir</td><td class="n">Rp ${rp(P.close)}</td></tr></tfoot></table></div><div class="d" style="margin-top:8px">Rumus: Persediaan awal + Pembelian − Bahan terpakai − Rusak ± Selisih opname = Persediaan akhir. Bahan terpakai dinilai dengan harga rata-rata bergerak dan menjadi beban pokok di Laba Rugi (menu Biaya).</div>${Math.abs(P.close-nil)>1?`<div class="d" style="margin-top:6px;color:#dc2626">Nilai stok (Rp ${rp(nil)}) berbeda dengan persediaan akhir (Rp ${rp(P.close)}). Periksa bahan bertanda Minus atau Habis: pemakaian melebihi stok tercatat.</div>`:''}`;
-  const t2=`<div class="tw"><table class="tb bt"><thead><tr><th>Bahan</th><th class="n">Stok akhir</th><th class="n">Harga rata²</th><th class="n">Nilai</th></tr></thead><tbody>${st.map(b=>`<tr><td><b>${esc(b.nama)}</b></td><td class="n">${fq(b.sisa)} ${esc(b.sat)}</td><td class="n">${b.avg?rp(b.avg):'<span class="z0">–</span>'}</td><td class="n">${rp(b.nilai)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="3">Total nilai stok</td><td class="n">Rp ${rp(nil)}</td></tr></tfoot></table></div>`;
+  const t4=`<div class="tw"><table class="tb bt rf"><thead><tr><th>Persediaan (Rp)</th><th class="n">Nilai</th></tr></thead><tbody>${rr('Persediaan awal',rp(P.open))}${rr('+ Pembelian bahan',rp(P.buy),'gr')}${P.awal>0.5?rr('+ Stok awal dicatat',rp(P.awal),'gr'):''}${rr('− Bahan terpakai (produksi)',rp(P.use),'or')}${P.waste>0.5?rr('− Rusak / terbuang',rp(P.waste),'or'):''}${Math.abs(ad)>0.5?rr((ad>0?'− ':'+ ')+'Selisih opname',rp(Math.abs(ad)),ad>0?'or':'gr'):''}${Math.abs(P.tu)>0.5?rr((P.tu>0?'− ':'+ ')+'Penyesuaian harga',rp(Math.abs(P.tu)),P.tu>0?'or':'gr'):''}</tbody><tfoot><tr><td>= Persediaan akhir</td><td class="n">Rp ${rp(P.close)}</td></tr></tfoot></table></div><div class="d" style="margin-top:8px">Rumus: Persediaan awal + Pembelian − Bahan terpakai − Rusak ± Selisih opname = Persediaan akhir. Bahan terpakai dinilai dengan harga rata-rata bergerak dan menjadi beban pokok di Laba Rugi (menu Biaya).</div>${Math.abs(P.close-nil)>1?`<div class="d" style="margin-top:6px;color:#dc2626">Nilai stok (Rp ${rp(nil)}) berbeda dengan persediaan akhir (Rp ${rp(P.close)}). Periksa bahan bertanda Minus atau Habis: pemakaian melebihi stok tercatat.</div>`:''}`;
+  const t2=`<div class="tw"><table class="tb bt"><thead><tr><th>Bahan</th><th class="n">Stok akhir</th><th class="n">Harga rata²</th><th class="n">Nilai (Rp)</th></tr></thead><tbody>${st.map(b=>`<tr><td><b>${esc(b.nama)}</b></td><td class="n">${fq(b.sisa)} ${esc(b.sat)}</td><td class="n">${b.avg?rp(b.avg):'<span class="z0">–</span>'}</td><td class="n">${rp(b.nilai)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="3">Total nilai stok</td><td class="n">${rp(nil)}</td></tr></tfoot></table></div>`;
   const t3=mv.length?`<div class="tw"><table class="tb bt bh"><thead><tr><th>Tgl</th><th>Bahan</th><th>Jenis</th><th class="n">Jumlah</th><th class="n">Nilai Rp</th><th></th></tr></thead><tbody>${mv.map(x=>{const b=bn(x.b),j=jl(x);return `<tr><td>${sd(x.date)}</td><td><b>${esc(b.nama)}</b>${x.ket?`<small>${esc(x.ket)}</small>`:''}</td><td><span class="jp ${j[1]}">${j[0]}</span></td><td class="n ${x.t==='in'?'gr':'or'}">${x.t==='in'?'+':'−'}${fq(x.qty)}<small>${esc(b.sat)}</small></td><td class="n">${(()=>{const cv=E.C[x.id||('i'+x.i)];return cv>0.5?rp(cv):'<span class="z0">–</span>'})()}</td><td class="ac">${x.adj?'':`<button class="x" data-a="emv" data-id="${x.id}" aria-label="Ubah">${ic('edit')}</button>`}<button class="x" data-a="delmv" data-id="${x.id}" aria-label="Hapus riwayat">${ic('trash')}</button></td></tr>`}).join('')}</tbody></table></div>`:'<span class="d">Belum ada transaksi pada periode ini.</span>';
   return `<h1>Inventori</h1><p class="sub">Stok masuk, keluar, dan sisa dalam satu tabel</p>
-  <div class="hero"><small>${ic('box')}Nilai stok saat ini</small><div class="hv">Rp ${rp(nil)}</div><div class="hd2"><span>${st.length} jenis bahan</span><span class="${low?'alert':''}">${low} perlu belanja</span><span>Belanja Rp ${rp(exp)}</span><span>Terpakai Rp ${rp(P.use+P.waste+ad)}</span></div></div>
+  <div class="hero"><small>${ic('box')}Nilai stok saat ini</small><div class="hv">Rp ${rp(nil)}</div><div class="hd2"><span>${st.length} jenis bahan</span><span class="${low?'alert':''}">${low} perlu belanja</span><span>Belanja Rp ${rp(exp)}</span><span>Terpakai Rp ${rp(P.beban)}</span></div></div>
   ${msg?`<p><b>${msg}</b></p>`:''}
+  ${st.some(b=>b.sisa<0)?`<div class="ban">${ic('shield')}<div><p><b>Stok minus.</b> Pemakaian melebihi stok pada ${esc(st.filter(b=>b.sisa<0).map(b=>b.nama).join(', '))}. Catat belanja atau stok awal yang belum dimasukkan agar nilai persediaan dan laba akurat.</p></div></div>`:''}
   <div class="qas">${qa('bin','cart','Belanja','g')}${qa('bout','box','Pakai','o')}${qa('bop','doc','Opname','b')}${qa('bnew','plus','Bahan baru','p')}</div>
   ${st.length?`${chips}<div class="sec">Stok per bahan</div><div class="c">${t1}</div>
   <div class="sec">Perhitungan persediaan · ${PL[per]}</div><div class="c">${t4}</div>
