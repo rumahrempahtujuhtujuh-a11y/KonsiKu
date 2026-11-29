@@ -580,7 +580,7 @@ async function boot(){
     S=L;REV=lr;dirty=ld;norm();render();setStat('Offline: memakai salinan di perangkat ini')
   }else fail((res&&res.j&&res.j.error)||'Tidak bisa terhubung. Periksa internet.');
 }
-const APP_V='2.4.3',APP_D='26 Nov 2026';
+const APP_V='2.4.4',APP_D='26 Nov 2026';
 let tab='home',pre=0,msg='',per='bln';
 const act=o=>o.items.filter(i=>!i.c);
 // Titipan: qty = dititipkan, sold = terjual, ret = retur. Tagihan dihitung dari yang terjual. Data lama (tanpa sold) dianggap terjual semua. Sisa di outlet = titipan - terjual - retur.
@@ -764,12 +764,12 @@ function labaRugi(){
   const sub=[S.owner,S.kota,S.wa].filter(Boolean).join(' · ');
   const bs=(k,t)=>`<button class="chip ${basis===k?'on':''}" data-a="lrb" data-b="${k}">${t}</button>`;
   const ms=(k,t)=>`<button class="chip ${mode===k?'on':''}" data-a="lrmode" data-b="${k}">${t}</button>`;
-  const sel=mode==='per'?`<select id="lrp" aria-label="Pilih periode pembayaran">${[...PRS].reverse().map(p=>`<option value="${p.k}"${p.from===c.from&&p.to===c.to?' selected':''}>${lrLbl(p)}${p.run?'':' · dibayar'}</option>`).join('')}</select>`:`${sel}`;
+  const sel=mode==='per'?`<select id="lrp" aria-label="Pilih periode pembayaran">${[...PRS].reverse().map(p=>`<option value="${p.k}"${p.from===c.from&&p.to===c.to?' selected':''}>${lrLbl(p)}${p.run?'':' · dibayar'}</option>`).join('')}</select>`:`<select id="lrm" aria-label="Pilih bulan">${c.opts.map(m=>`<option value="${m}"${m===ym?' selected':''}>${MNm(m)}${m===cur?' (bulan berjalan)':''}</option>`).join('')}</select>`;
   const rng=mode==='per'?PRS.slice(-12).reverse().map(p=>({p,r:lrRange(p.from,p.to,basis)})):[];
   const sum=mode==='per'&&rng.length?`<div class="sec" style="margin-top:18px">Ringkasan per periode</div><div class="tw"><table class="tb lrt"><thead><tr><th>PERIODE</th><th class="n">PENDAPATAN</th><th class="n">BEBAN</th><th class="n">LABA</th></tr></thead><tbody>${rng.map(({p,r})=>`<tr data-a="lrsel" data-b="${p.k}" style="cursor:pointer${p.from===c.from&&p.to===c.to?';font-weight:800':''}"><td>${sd(p.from)} – ${sd(p.to)}${p.run?'<small> berjalan</small>':''}</td><td class="n">${rp(r.TI)}</td><td class="n">${rp(r.TE)}</td><td class="n ${r.NET<0?'rd':'gr'}">${r.NET<0?'(':''}${rp(Math.abs(r.NET))}${r.NET<0?')':''}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total ${rng.length} periode</td><td class="n">${rp(rng.reduce((t,x)=>t+x.r.TI,0))}</td><td class="n">${rp(rng.reduce((t,x)=>t+x.r.TE,0))}</td><td class="n">${rp(rng.reduce((t,x)=>t+x.r.NET,0))}</td></tr></tfoot></table></div><p class="m" style="margin:6px 2px 0">Ketuk satu baris untuk membuka laporan periode itu.</p>`:'';
   return `<div class="sec">Laporan laba rugi</div><div class="c lr">
   <div class="lrlogo"><img src="${logoSrc()}" alt=""><div><b>${esc(S.nama||'KonsiKu')}</b>${sub?`<span>${esc(sub)}</span>`:''}</div></div>
-  <div class="lrh"><b>LAPORAN LABA RUGI</b><span>Berdasarkan transaksi yang tercatat dalam sistem</span><select id="lrm" aria-label="Pilih bulan">${c.opts.map(m=>`<option value="${m}"${m===ym?' selected':''}>${MNm(m)}${m===cur?' (bulan berjalan)':''}</option>`).join('')}</select>
+  <div class="lrh"><b>LAPORAN LABA RUGI</b><span>Berdasarkan transaksi yang tercatat dalam sistem</span>${sel}
   <div class="chips" style="margin:10px 0 0;justify-content:center">${ms('bln','Per bulan')}${ms('per','Per periode bayar')}</div><div class="chips" style="margin:8px 0 0;justify-content:center">${bs('akrual','Akrual (penjualan)')}${bs('kas','Kas (pembayaran)')}</div></div>
   <div class="tw"><table class="tb lrt"><thead><tr><th>URAIAN</th><th class="n">DEBET</th><th class="n">KREDIT</th></tr></thead><tbody>
   ${hd(basis==='kas'?'PENDAPATAN (BASIS KAS)':'PENDAPATAN (BASIS AKRUAL)')}
