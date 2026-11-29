@@ -146,6 +146,7 @@ Tampilan mengikuti **lebar layar** (viewport), bukan jenis perangkat:
 - **Perapian**: Biaya (Per kategori dan Riwayat berbentuk tabel), kepala kartu Outlet (nama, tombol, tiga angka Titipan/Dibayar/Sisa), rincian Laporan (4 kolom, angka lebih lega), kolom tanggal tidak terpotong.
 
 ## Versi
+- **2.4.3** (29 Nov 2026): Laba Rugi (menu Biaya) bisa dilihat per periode pembayaran: periode = sehari setelah pembayaran sebelumnya sampai tanggal pembayaran; pendapatan = pembayaran pada periode itu, biaya dan bahan terpakai menurut tanggal masing-masing. Ada ringkasan per periode yang bisa diketuk, dan PDF/WA ikut periode terpilih.
 - **2.4.2** (28 Nov 2026): audit rumus dan alur, perbaikan persediaan, perapian menu Biaya/Outlet/Laporan.
 - **2.3.1** (27 Nov 2026): angka tabel menu Bayar lebih lega dan tidak menempel.
 - **2.3.0** (27 Nov 2026): menu Bayar berbentuk tabel; formulir pembayaran tetap.

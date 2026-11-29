@@ -580,7 +580,7 @@ async function boot(){
     S=L;REV=lr;dirty=ld;norm();render();setStat('Offline: memakai salinan di perangkat ini')
   }else fail((res&&res.j&&res.j.error)||'Tidak bisa terhubung. Periksa internet.');
 }
-const APP_V='2.4.2',APP_D='26 Nov 2026';
+const APP_V='2.4.3',APP_D='26 Nov 2026';
 let tab='home',pre=0,msg='',per='bln';
 const act=o=>o.items.filter(i=>!i.c);
 // Titipan: qty = dititipkan, sold = terjual, ret = retur. Tagihan dihitung dari yang terjual. Data lama (tanpa sold) dianggap terjual semua. Sisa di outlet = titipan - terjual - retur.
@@ -718,39 +718,59 @@ function biaya(){
   ${msg?`<p><b>${msg}</b></p>`:''}
   ${rows.length?`<div class="sec">Per kategori</div><div class="c">${tk}<div class="d" style="margin-top:8px">Total beban = biaya operasional + bahan baku terpakai + rusak ± selisih opname. Belanja bahan tidak dihitung sebagai biaya (masuk persediaan); baru menjadi beban saat bahan dipakai.</div></div>`:''}
   <div class="sec">Riwayat biaya operasional</div><div class="c">${th}</div>${labaRugi()}`}
-let LRM='';
+let LRM='',LRP='';
 const MNm=ym=>ML[+ym.slice(5,7)-1]+' '+ym.slice(0,4);
-// Hitung laba rugi satu bulan (default: bulan berjalan). Pendapatan = pembayaran masuk; beban = biaya + bahan baku terpakai (belanja bahan menambah persediaan, bukan beban); piutang aktif hanya informasi.
-function lrCalc(){
-  const cur=iso(new Date()).slice(0,7),ms=new Set([cur]);
-  [...S.pay,...(S.biaya||[]),...(S.mov||[]).filter(x=>x.t==='in'&&!x.awal),...S.outlets.flatMap(o=>o.items)].forEach(x=>{if(x.date)ms.add(x.date.slice(0,7))});
-  if(!LRM||!ms.has(LRM))LRM=cur;const ym=LRM,by=(a,b)=>a.date.localeCompare(b.date);
-  const basis=S.lrBasis==='kas'?'kas':'akrual';
-  // Basis kas: pendapatan = pembayaran yang masuk. Basis akrual: pendapatan = penjualan titipan (jumlah terjual x harga) pada bulan itu, sudah dibayar atau belum.
-  const kas=S.pay.filter(p=>p.date.startsWith(ym)).sort(by).map(p=>({date:p.date,l:'Pembayaran — '+((S.outlets[p.o]||{name:'?'}).name)+' — '+sd(p.date)+' — '+(p.m||'Tunai'),v:p.amt}));
-  const akr=S.outlets.map(o=>{const L=o.items.filter(i=>i.date.startsWith(ym));return{date:'',l:'Penjualan titipan — '+o.name+' ('+L.length+' titipan)',v:L.reduce((t,i)=>t+iv(i),0)}}).filter(x=>x.v>0);
+const addD=(d,n)=>{const x=pd(d);x.setDate(x.getDate()+n);return iso(x)};
+// Periode laba rugi menurut pembayaran: tiap tanggal pembayaran menutup satu periode, dihitung sejak sehari setelah pembayaran sebelumnya sampai tanggal pembayaran itu. Periode terakhir = berjalan sejak pembayaran terakhir.
+function lrPeriods(){
+  const ds=[...new Set(S.pay.map(p=>p.date))].sort(),td=iso(new Date());
+  const all=[...S.pay,...(S.biaya||[]),...(S.mov||[]),...S.outlets.flatMap(o=>o.items)].map(x=>x.date).filter(Boolean).sort();
+  const out=[];let from=all[0]||td;
+  ds.forEach(d=>{out.push({k:d,from,to:d,run:false});from=addD(d,1)});
+  const last=all.length?all[all.length-1]:td,to=last>td?last:td;
+  if(from<=to)out.push({k:'run',from,to,run:true});
+  return out}
+const lrLbl=p=>sd(p.from)+' – '+sd(p.to)+' '+p.to.slice(0,4)+(p.run?' (berjalan)':'');
+// Hitung laba rugi untuk rentang tanggal [from,to]. Pendapatan: basis kas = pembayaran pada rentang itu; basis akrual = penjualan titipan bertanggal pada rentang itu. Beban: biaya menurut tanggalnya + bahan baku terpakai menurut tanggal pakai (belanja bahan menambah persediaan, bukan beban).
+function lrRange(from,to,basis){
+  const by=(a,b)=>a.date.localeCompare(b.date),inr=d=>d>=from&&d<=to;
+  const kas=S.pay.filter(p=>inr(p.date)).sort(by).map(p=>({date:p.date,l:'Pembayaran — '+((S.outlets[p.o]||{name:'?'}).name)+' — '+sd(p.date)+' — '+(p.m||'Tunai'),v:p.amt}));
+  const akr=S.outlets.map(o=>{const L=o.items.filter(i=>inr(i.date));return{date:'',l:'Penjualan titipan — '+o.name+' ('+L.length+' titipan)',v:L.reduce((t,i)=>t+iv(i),0)}}).filter(x=>x.v>0);
   const inc=basis==='kas'?kas:akr;
-  const P=invPer(ym+'-01',ym+'-31'),hpp=[];
+  const P=invPer(from,to),hpp=[];
   P.useRows.forEach(r=>hpp.push({date:'9',l:'Bahan baku terpakai — '+r.nama+' ('+fq(r.qty)+' '+r.sat+')',v:r.v}));
   P.wasteRows.forEach(r=>hpp.push({date:'9',l:'Bahan rusak / terbuang — '+r.nama+' ('+fq(r.qty)+' '+r.sat+')',v:r.v}));
   if(Math.abs(P.adjM-P.adjP)>0.5)hpp.push({date:'9',l:P.adjM>P.adjP?'Selisih opname (stok kurang)':'Selisih opname (stok lebih)',v:P.adjM-P.adjP});
   if(Math.abs(P.tu)>0.5)hpp.push({date:'9',l:'Penyesuaian harga bahan (pemakaian dicatat sebelum belanja)',v:P.tu});
-  const opr=(S.biaya||[]).filter(x=>x.date.startsWith(ym)).map(x=>({date:x.date,l:x.kat+(x.ket?' — '+x.ket:'')+' — '+sd(x.date),v:x.amt})).sort(by);
-  const pv=S.outlets.map((o,oi)=>({l:'Tagihan — '+o.name,v:Math.max(0,due(oi))})).filter(x=>x.v>0);
+  const opr=(S.biaya||[]).filter(x=>inr(x.date)).map(x=>({date:x.date,l:x.kat+(x.ket?' — '+x.ket:'')+' — '+sd(x.date),v:x.amt})).sort(by);
   const sm=a=>a.reduce((t,x)=>t+x.v,0),TI=sm(inc),THP=sm(hpp),TOP=sm(opr),TE=THP+TOP;
-  return{cur,ym,opts:[...ms].sort().reverse(),basis,inc,hpp,opr,exp:[...opr,...hpp],pv,P,TI,THP,TOP,TE,TP:sm(pv),GP:TI-THP,NET:TI-TE,TK:sm(kas),TA:sm(akr)}}
+  return{basis,inc,hpp,opr,exp:[...opr,...hpp],P,TI,THP,TOP,TE,GP:TI-THP,NET:TI-TE,TK:sm(kas),TA:sm(akr)}}
+function lrCalc(){
+  const cur=iso(new Date()).slice(0,7),ms=new Set([cur]);
+  [...S.pay,...(S.biaya||[]),...(S.mov||[]).filter(x=>x.t==='in'&&!x.awal),...S.outlets.flatMap(o=>o.items)].forEach(x=>{if(x.date)ms.add(x.date.slice(0,7))});
+  if(!LRM||!ms.has(LRM))LRM=cur;
+  const basis=S.lrBasis==='kas'?'kas':'akrual',mode=S.lrMode==='per'?'per':'bln',PRS=lrPeriods();
+  let ym=LRM,from=ym+'-01',to=ym+'-31',label=MNm(ym);
+  if(mode==='per'&&PRS.length){let p=PRS.find(x=>x.k===LRP);if(!p)p=[...PRS].reverse().find(x=>!x.run)||PRS[PRS.length-1];LRP=p.k;from=p.from;to=p.to;label=lrLbl(p)}
+  const R=lrRange(from,to,basis);
+  const pv=S.outlets.map((o,oi)=>({l:'Tagihan — '+o.name,v:Math.max(0,due(oi))})).filter(x=>x.v>0);
+  return{cur,ym,opts:[...ms].sort().reverse(),mode,PRS,from,to,label,pv,TP:pv.reduce((t,x)=>t+x.v,0),...R}}
 const lrSlug=()=>(S.nama||'KonsiKu').replace(/[^\w]+/g,'-').replace(/^-+|-+$/g,'')||'KonsiKu';
 function labaRugi(){
-  const c=lrCalc(),{ym,cur,inc,hpp,opr,pv,TI,THP,TOP,TP,GP,NET,basis}=c;
+  const c=lrCalc(),{ym,cur,inc,hpp,opr,pv,TI,THP,TOP,TP,GP,NET,basis,mode,PRS}=c;
   const R=n=>n<0?'(Rp '+rp(-n)+')':'Rp '+rp(n),D='<span class="lrd">—</span>';
   const row=(l,d,k,x)=>`<tr${x?` class="${x}"`:''}><td>${l}</td><td class="n">${d}</td><td class="n">${k}</td></tr>`;
   const hd=t=>`<tr class="lrs"><td colspan="3">${t}</td></tr>`;
   const sub=[S.owner,S.kota,S.wa].filter(Boolean).join(' · ');
   const bs=(k,t)=>`<button class="chip ${basis===k?'on':''}" data-a="lrb" data-b="${k}">${t}</button>`;
+  const ms=(k,t)=>`<button class="chip ${mode===k?'on':''}" data-a="lrmode" data-b="${k}">${t}</button>`;
+  const sel=mode==='per'?`<select id="lrp" aria-label="Pilih periode pembayaran">${[...PRS].reverse().map(p=>`<option value="${p.k}"${p.from===c.from&&p.to===c.to?' selected':''}>${lrLbl(p)}${p.run?'':' · dibayar'}</option>`).join('')}</select>`:`${sel}`;
+  const rng=mode==='per'?PRS.slice(-12).reverse().map(p=>({p,r:lrRange(p.from,p.to,basis)})):[];
+  const sum=mode==='per'&&rng.length?`<div class="sec" style="margin-top:18px">Ringkasan per periode</div><div class="tw"><table class="tb lrt"><thead><tr><th>PERIODE</th><th class="n">PENDAPATAN</th><th class="n">BEBAN</th><th class="n">LABA</th></tr></thead><tbody>${rng.map(({p,r})=>`<tr data-a="lrsel" data-b="${p.k}" style="cursor:pointer${p.from===c.from&&p.to===c.to?';font-weight:800':''}"><td>${sd(p.from)} – ${sd(p.to)}${p.run?'<small> berjalan</small>':''}</td><td class="n">${rp(r.TI)}</td><td class="n">${rp(r.TE)}</td><td class="n ${r.NET<0?'rd':'gr'}">${r.NET<0?'(':''}${rp(Math.abs(r.NET))}${r.NET<0?')':''}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total ${rng.length} periode</td><td class="n">${rp(rng.reduce((t,x)=>t+x.r.TI,0))}</td><td class="n">${rp(rng.reduce((t,x)=>t+x.r.TE,0))}</td><td class="n">${rp(rng.reduce((t,x)=>t+x.r.NET,0))}</td></tr></tfoot></table></div><p class="m" style="margin:6px 2px 0">Ketuk satu baris untuk membuka laporan periode itu.</p>`:'';
   return `<div class="sec">Laporan laba rugi</div><div class="c lr">
   <div class="lrlogo"><img src="${logoSrc()}" alt=""><div><b>${esc(S.nama||'KonsiKu')}</b>${sub?`<span>${esc(sub)}</span>`:''}</div></div>
   <div class="lrh"><b>LAPORAN LABA RUGI</b><span>Berdasarkan transaksi yang tercatat dalam sistem</span><select id="lrm" aria-label="Pilih bulan">${c.opts.map(m=>`<option value="${m}"${m===ym?' selected':''}>${MNm(m)}${m===cur?' (bulan berjalan)':''}</option>`).join('')}</select>
-  <div class="chips" style="margin:10px 0 0;justify-content:center">${bs('akrual','Akrual (penjualan)')}${bs('kas','Kas (pembayaran)')}</div></div>
+  <div class="chips" style="margin:10px 0 0;justify-content:center">${ms('bln','Per bulan')}${ms('per','Per periode bayar')}</div><div class="chips" style="margin:8px 0 0;justify-content:center">${bs('akrual','Akrual (penjualan)')}${bs('kas','Kas (pembayaran)')}</div></div>
   <div class="tw"><table class="tb lrt"><thead><tr><th>URAIAN</th><th class="n">DEBET</th><th class="n">KREDIT</th></tr></thead><tbody>
   ${hd(basis==='kas'?'PENDAPATAN (BASIS KAS)':'PENDAPATAN (BASIS AKRUAL)')}
   ${inc.length?inc.map(x=>row(esc(x.l),D,R(x.v))).join(''):row('<span class="lrd">'+(basis==='kas'?'Belum ada pembayaran masuk':'Belum ada penjualan titipan')+'</span>',D,D)}
@@ -764,11 +784,11 @@ function labaRugi(){
   ${row('Total Beban Operasional',R(TOP),D,'lrt2')}
   </tbody><tfoot><tr class="${NET>=0?'lrok':'lrno'}"><td>LABA / (RUGI) BERSIH</td><td class="n">${NET<0?R(-NET):D}</td><td class="n">${NET>=0?R(NET):D}</td></tr></tfoot></table></div>
   <p class="m" style="margin:10px 2px 0">${lrNote(c)}</p>
-  <div class="acts" style="margin:14px 0 0"><button class="btn p" data-a="lrpdf">${ic3('doc')}Export PDF</button><button class="btn wa" data-a="lrwa"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.7-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>Kirim ke WA</button></div></div>`}
+  <div class="acts" style="margin:14px 0 0"><button class="btn p" data-a="lrpdf">${ic3('doc')}Export PDF</button><button class="btn wa" data-a="lrwa"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.7-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>Kirim ke WA</button></div>${sum}</div>`}
 // Catatan rumus laba rugi (dipakai di layar dan PDF)
 function lrNote(c){
   const pvt=c.pv.length?' Piutang aktif saat ini Rp '+rp(c.TP)+' ('+c.pv.map(x=>x.l.replace('Tagihan — ','')+' Rp '+rp(x.v)).join(', ')+') adalah tagihan yang belum dibayar dan tidak mengurangi laba.':'';
-  return 'Rumus: Laba kotor = Pendapatan − Beban pokok bahan baku. Laba bersih = Laba kotor − Beban operasional. Beban pokok bahan baku = Persediaan awal + Pembelian − Persediaan akhir (belanja bahan bukan biaya; baru menjadi beban saat bahan dipakai, dinilai harga rata-rata bergerak). '+(c.basis==='akrual'?'Pendapatan diakui saat titipan terjual (jumlah terjual × harga), sudah dibayar atau belum, sehingga sepadan dengan bahan yang dipakai.':'Pendapatan diakui saat pembayaran masuk (basis kas); bahan yang dipakai untuk titipan yang belum dibayar sudah menjadi beban.')+pvt+' Bulan '+MNm(c.ym)+'.'}
+  return 'Rumus: Laba kotor = Pendapatan − Beban pokok bahan baku. Laba bersih = Laba kotor − Beban operasional. Beban pokok bahan baku = Persediaan awal + Pembelian − Persediaan akhir (belanja bahan bukan biaya; baru menjadi beban saat bahan dipakai, dinilai harga rata-rata bergerak). '+(c.basis==='akrual'?'Pendapatan diakui saat titipan terjual (jumlah terjual × harga), sudah dibayar atau belum, sehingga sepadan dengan bahan yang dipakai.':'Pendapatan diakui saat pembayaran masuk (basis kas); bahan yang dipakai untuk titipan yang belum dibayar sudah menjadi beban.')+pvt+(c.mode==='per'?' Periode '+c.label+': dihitung sejak sehari setelah pembayaran sebelumnya sampai tanggal pembayaran ini. Biaya dan pemakaian bahan dihitung menurut tanggalnya masing-masing.':' Bulan '+MNm(c.ym)+'.')}
 
 // ===== PDF laba rugi (tanpa pustaka luar): huruf Helvetica bawaan PDF, logo disisipkan sebagai JPEG =====
 const HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
@@ -815,7 +835,7 @@ async function lrPdf(){
   if(sub)P.text(hx,y+(S.nama&&pdW(S.nama,1,15)>RT-hx?52:34),sub,{z:9,c:G});
   y=104;P.line(L,y,RT,1,[.8,.8,.8]);
   P.text(297.5,y+26,'LAPORAN LABA RUGI',{b:1,z:15,al:'c'});
-  P.text(297.5,y+43,'Periode: '+MNm(c.ym),{z:10.5,al:'c'});
+  P.text(297.5,y+43,'Periode: '+c.label,{z:10.5,al:'c'});
   P.text(297.5,y+57,'Berdasarkan transaksi yang tercatat dalam sistem',{z:8.5,al:'c',c:G});
   y+=76;P.line(L,y,RT,2);
   P.text(L+4,y+15,'URAIAN',{b:1,z:9});P.text(DB,y+15,'DEBET',{b:1,z:9,al:'r'});P.text(RT-4,y+15,'KREDIT',{b:1,z:9,al:'r'});
@@ -845,8 +865,8 @@ async function lrPdf(){
   nl.forEach((t,i)=>P.text(L,y+i*10,t,{z:8,c:G}));
   P.text(RT,815,'Dibuat dengan KonsiKu · '+fd(iso(new Date())),{z:8,al:'r',c:G});
   return P.blob()}
-const lrFile=()=>`Laporan-Laba-Rugi-${lrSlug()}-${LRM}.pdf`;
-function lrText(){const c=lrCalc();return `*LAPORAN LABA RUGI*\n${S.nama||'KonsiKu'}\nPeriode: ${MNm(c.ym)} (basis ${c.basis})\n\nPendapatan: Rp ${rp(c.TI)}\nBeban pokok bahan baku: Rp ${rp(c.THP)}\nLaba kotor: Rp ${rp(c.GP)}\nBeban operasional: Rp ${rp(c.TOP)}\n*${c.NET>=0?'Laba':'Rugi'} bersih: Rp ${rp(Math.abs(c.NET))}*`}
+const lrFile=()=>`Laporan-Laba-Rugi-${lrSlug()}-${S.lrMode==='per'?'periode-'+LRP:LRM}.pdf`;
+function lrText(){const c=lrCalc();return `*LAPORAN LABA RUGI*\n${S.nama||'KonsiKu'}\nPeriode: ${c.label} (basis ${c.basis})\n\nPendapatan: Rp ${rp(c.TI)}\nBeban pokok bahan baku: Rp ${rp(c.THP)}\nLaba kotor: Rp ${rp(c.GP)}\nBeban operasional: Rp ${rp(c.TOP)}\n*${c.NET>=0?'Laba':'Rugi'} bersih: Rp ${rp(Math.abs(c.NET))}*`}
 function lrSave(blob){const u=URL.createObjectURL(blob),x=document.createElement('a');x.href=u;x.download=lrFile();document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),6000)}
 async function lrAct(a,btn){
   btn.disabled=true;
@@ -1358,6 +1378,8 @@ document.addEventListener('click',async e=>{
   else if(a==='copyall'){msg=(await cp(CL().map(ctext).join('\n----------\n')))?'Semua rekap tersalin':'Gagal menyalin';render()}
   else if(a==='reopen'){const r=(S.rek||[]).find(x=>x.id===b.dataset.id);if(!r)return;if(!await askC('Buka lagi tagihan ini? Titipan dan pembayarannya digabung kembali ke tagihan berjalan outlet tersebut.'))return;S.outlets[r.o].items.forEach(i=>{if(i.c===r.id)delete i.c});S.pay.forEach(x=>{if(x.c===r.id)delete x.c});S.rek=S.rek.filter(x=>x.id!==r.id);save();msg='Tagihan dibuka lagi';render()}
   else if(a==='copyrek'){const r=(S.rek||[]).find(x=>x.id===b.dataset.id);msg=r&&(await cp(rtext(r)))?'Rekap tersalin':'Gagal menyalin';render()}
+  else if(a==='lrmode'){S.lrMode=b.dataset.b==='per'?'per':'bln';if(S.lrMode==='per')S.lrBasis='kas';save();render()}
+  else if(a==='lrsel'){LRP=b.dataset.b;render()}
   else if(a==='lrb'){S.lrBasis=b.dataset.b==='kas'?'kas':'akrual';save();render()}
   else if(a==='lrpdf'||a==='lrwa'){await lrAct(a,b)}
   else if(a==='addbya')openB();
@@ -1396,6 +1418,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('change',e=>{
   if(e.target.id==='lrm'){LRM=e.target.value;render();return}
+  if(e.target.id==='lrp'){LRP=e.target.value;render();return}
   if(GS.m==='pay'&&e.target.dataset&&e.target.dataset.pi){const id=e.target.dataset.pi;GS.sel=GS.sel||[];if(e.target.checked){if(!GS.sel.includes(id))GS.sel.push(id)}else GS.sel=GS.sel.filter(x=>x!==id);GS.auto=0;paySel();return}
   if(GS.m==='pay'&&e.target.id==='p1'){GS.sel=[];payList();payPrev();return}
   if(e.target.id==='rsf'){const f=e.target.files[0];e.target.value='';if(!f)return;
