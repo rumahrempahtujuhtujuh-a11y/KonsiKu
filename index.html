@@ -142,6 +142,7 @@ svg.ch{width:100%;height:auto;stroke:none;display:block}
 .ob .er{color:#dc2626;font-size:.84rem;font-weight:600;margin-top:10px;min-height:1em}
 .ob .sm div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:.88rem}.ob .sm div:last-child{border:0}.ob .sm span{color:var(--mu)}.ob .sm b{text-align:right}
 .lk{text-align:center;padding:48px 0 18px}
+.gk{background:none;border:0;color:var(--acc);font:inherit;font-weight:800;padding:12px 10px;cursor:pointer;min-height:44px}
 .lk .lg{width:76px;height:76px;border-radius:26px;margin:0 auto 16px;background:linear-gradient(135deg,#0B2545,#13A0A8);color:#fff;display:grid;place-items:center;box-shadow:0 18px 30px -14px rgba(15,92,122,.8)}
 .lk .lg svg{width:40px;height:40px}
 .lk h1{font-size:1.7rem}
@@ -486,16 +487,18 @@ const fd=s=>{const d=pd(s);return `${DY[d.getDay()]} ${d.getDate()} ${MS[d.getMo
 const short=n=>n.trim().split(/\s+/).pop();
 const PT=(window.CSS&&CSS.supports&&CSS.supports('-webkit-text-security','disc'))?'text':'password';
 const LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},d:k=>{try{localStorage.removeItem(k)}catch(e){}}};
-let BASE=LS.g('rr77base'),S=null,REV=0,PIN=LS.g('rr77pin')||'',dirty=false,busy=false,stat='';
+let BASE=LS.g('rr77base'),S=null,REV=0,PIN=LS.g('rr77pin')||'',dirty=false,busy=false,stat='',GUEST=false;
 const isD=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s),nu=n=>typeof n==='number'&&isFinite(n);
 const valid=d=>!!(d&&Array.isArray(d.outlets)&&d.outlets.length&&d.outlets.every(o=>o&&typeof o.name==='string'&&Array.isArray(o.items)&&o.items.every(i=>i&&isD(i.date)&&nu(i.qty)&&nu(i.price)&&typeof i.prod==='string'))&&(d.pay==null||Array.isArray(d.pay)&&d.pay.every(p=>p&&Number.isInteger(p.o)&&p.o>=0&&p.o<d.outlets.length&&nu(p.amt)&&isD(p.date)))&&(d.bahan==null||Array.isArray(d.bahan))&&(d.mov==null||Array.isArray(d.mov))&&(d.rek==null||Array.isArray(d.rek))&&(d.biaya==null||Array.isArray(d.biaya))&&(d.logo==null||/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(d.logo)));
 const blank=d=>!d.logo&&!d.nama&&!d.outlets.some(o=>o.items.length)&&!(d.pay||[]).length&&!(d.biaya||[]).length&&!(d.bahan||[]).length&&!(d.mov||[]).length;
 const norm=()=>{S.pay=S.pay||[];S.pay.forEach(p=>{if(!p.id)p.id=uid()});S.outlets.forEach(o=>o.items.forEach(i=>{if(!i.id)i.id=uid()}));S.bahan=S.bahan||[];S.mov=S.mov||[];S.rek=S.rek||[];S.biaya=S.biaya||[];S.biaya.forEach(b=>{if(!b.id)b.id=uid()})};
+// Mode tamu (masuk tanpa akun): data contoh hanya disimpan di perangkat (kunci rr77guest), tidak dikirim ke server dan tidak bercampur dengan data akun.
+const gLoad=()=>{try{const d=JSON.parse(LS.g('rr77guest')||'null');return valid(d)?d:null}catch(e){return null}};
 const lsData=()=>{try{const d=JSON.parse(LS.g('rr77v2')||'null');return valid(d)?d:null}catch(e){return null}};
 const setBase=t=>{BASE=t;LS.s('rr77base',t)};
-const cache=()=>{LS.s('rr77v2',JSON.stringify(S));LS.s('rr77rev',String(REV))};
+const cache=()=>{if(GUEST){LS.s('rr77guest',JSON.stringify(S));return}LS.s('rr77v2',JSON.stringify(S));LS.s('rr77rev',String(REV))};
 const setStat=t=>{stat=t;const e=$('#st');if(e)e.textContent=t};
-const save=()=>{cache();LS.s('rr77dirty','1');dirty=true;push()};
+const save=()=>{if(GUEST){cache();setStat('Mode tamu: tersimpan di perangkat ini');return}cache();LS.s('rr77dirty','1');dirty=true;push()};
 async function api(method,body,q){
   const r=await fetch('/api/data'+(q||''),{method,cache:'no-store',headers:{'content-type':'application/json',authorization:'Bearer '+PIN},body:body?JSON.stringify(body):undefined});
   let j=null;try{j=await r.json()}catch(e){}
@@ -517,7 +520,7 @@ function safeMerge(baseStr,mine,theirs){
   }catch(e){return null}
 }
 async function push(){
-  if(busy||!dirty||!S)return;
+  if(GUEST||busy||!dirty||!S)return;
   busy=true;dirty=false;setStat('Menyimpan…');const snap=jk(S);
   try{
     const{r,j}=await api('PUT',{rev:REV,data:S});
@@ -556,11 +559,11 @@ function brand(){return `<i class="lg has"><img src="${logoSrc()}" alt="Logo"></
 async function aidOf(p){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('kk|'+p));return [...new Uint8Array(b)].slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381;for(const c of 'kk|'+p)h=((h<<5)+h+c.charCodeAt(0))|0;return 'f'+(h>>>0).toString(16)}}
 // Salinan data di perangkat hanya milik satu PIN. Bila PIN yang masuk berbeda, salinan pengguna sebelumnya dibuang agar data tidak bercampur.
 async function sepAccount(p){const a=await aidOf(p);if(LS.g('rr77aid')!==a){['rr77v2','rr77rev','rr77dirty','rr77lost','rr77base','rr77logo','rr77nama'].forEach(k=>LS.d(k));LS.s('rr77aid',a)}}
-function lock(m){S=null;OB=null;LS.d('rr77logo');LS.d('rr77nama');document.title='KonsiKu';$('#lo').hidden=true;hdr();$('#nav').innerHTML='';
-  $('#app').innerHTML=`<div class="lk"><img class="lkfull" src="/logo-full.png" alt="KonsiKu"><h1 class="sr">KonsiKu</h1><p class="sub">Masukkan PIN untuk masuk ke usaha Anda</p></div><div class="c"><label style="margin-top:0">PIN</label><input type="${PT}" class="pinm" id="pin" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" maxlength="32">${m?`<p class="m" style="color:#dc2626;margin:8px 0 0">${esc(m)}</p>`:''}<button class="btn p" data-a="pin" style="margin-top:14px;width:100%;justify-content:center">${ic('login')}Masuk</button></div><div class="lk" style="padding:26px 0 0"><p class="m" style="margin:0 0 10px">Belum punya usaha di KonsiKu?</p><button class="btn" data-a="ob-reg">${ic('plus')}Daftar usaha baru</button><p class="ver">Versi ${APP_V}<br><a href="/privacy" style="color:inherit">Kebijakan privasi</a> · <a href="/syarat" style="color:inherit">Syarat penggunaan</a></p></div>`}
+function lock(m){S=null;OB=null;GUEST=false;LS.d('rr77logo');LS.d('rr77nama');document.title='KonsiKu';$('#lo').hidden=true;hdr();$('#nav').innerHTML='';
+  $('#app').innerHTML=`<div class="lk"><img class="lkfull" src="/logo-full.png" alt="KonsiKu"><h1 class="sr">KonsiKu</h1><p class="sub">Masukkan PIN untuk masuk ke usaha Anda</p></div><div class="c"><label style="margin-top:0">PIN</label><input type="${PT}" class="pinm" id="pin" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" maxlength="32">${m?`<p class="m" style="color:#dc2626;margin:8px 0 0">${esc(m)}</p>`:''}<button class="btn p" data-a="pin" style="margin-top:14px;width:100%;justify-content:center">${ic('login')}Masuk</button><div style="text-align:center;margin-top:8px"><button class="gk" data-a="guest">Masuk tanpa akun</button></div></div><div class="lk" style="padding:22px 0 0"><p class="m" style="margin:0 0 10px">Belum punya usaha di KonsiKu?</p><button class="btn" data-a="ob-reg">${ic('plus')}Daftar usaha baru</button><p class="ver">Versi ${APP_V}<br><a href="/privacy" style="color:inherit">Kebijakan privasi</a> · <a href="/syarat" style="color:inherit">Syarat penggunaan</a></p></div>`}
 function fail(m){S=null;$('#lo').hidden=true;hdr();$('#nav').innerHTML='';$('#app').innerHTML=`<div class="lk">${brand()}<h1>Tidak bisa memuat</h1><p class="sub">${esc(m)}</p></div><button class="btn p" data-a="retry">Coba lagi</button>`}
 async function boot(){
-  if(!PIN){lock();return}
+  if(!PIN){const g=gLoad();if(g){S=g;GUEST=true;norm();OB=null;per='bln';tab='home';setStat('Mode tamu: tersimpan di perangkat ini');render();return}lock();return}
   if(!LS.g('rr77aid'))LS.s('rr77aid',await aidOf(PIN));
   $('#nav').innerHTML='';$('#app').innerHTML='<p class="sub">Memuat data…</p>';
   let res=null;try{res=await api('GET')}catch(e){}
@@ -580,7 +583,7 @@ async function boot(){
     S=L;REV=lr;dirty=ld;norm();render();setStat('Offline: memakai salinan di perangkat ini')
   }else fail((res&&res.j&&res.j.error)||'Tidak bisa terhubung. Periksa internet.');
 }
-const APP_V='2.4.4',APP_D='26 Nov 2026';
+const APP_V='2.4.5',APP_D='30 Nov 2026';
 let tab='home',pre=0,msg='',per='bln';
 const act=o=>o.items.filter(i=>!i.c);
 // Titipan: qty = dititipkan, sold = terjual, ret = retur. Tagihan dihitung dari yang terjual. Data lama (tanpa sold) dianggap terjual semua. Sisa di outlet = titipan - terjual - retur.
@@ -927,8 +930,9 @@ function more(){
   <div class="two"><div><label>PIN baru <span class="m">(min. 6, tanpa spasi)</span></label><input type="${PT}" class="pinm" id="cp1" ${PA}></div><div><label>Ulangi PIN baru</label><input type="${PT}" class="pinm" id="cp2" ${PA}></div></div>
   <div class="er" id="cpe" style="color:#dc2626;font-size:.84rem;font-weight:600;margin-top:8px"></div><button class="btn p s" data-a="chpin" style="margin-top:6px">Ganti PIN</button>
   <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--bd)"><b>Hapus akun</b><p class="m" style="margin:4px 0 0">Menghapus akun dan seluruh data usaha dari penyimpanan online dan perangkat ini secara permanen. Salin cadangan dulu bila perlu.</p><label>PIN untuk konfirmasi</label><input type="${PT}" class="pinm" id="da1" ${PA}><div class="er" id="dae" style="color:#dc2626;font-size:.84rem;font-weight:600;margin-top:8px"></div><button class="btn s" data-a="delacct" style="margin-top:6px;color:#dc2626">${ic('trash')}Hapus akun saya</button></div>`);
-  return `<h1>Lainnya</h1><p class="sub">Profil, produk, data, dan keamanan</p>${msg?`<p><b>${msg}</b></p>`:''}${lost}${demo}${prof}${prod}${dat}${aman}
-  <div class="c" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="m" style="margin:0">Penyimpanan: ${esc(stat||'-')}</span><button class="btn s" data-a="logout">${ic('logout')}Keluar</button></div>
+  const gb=GUEST?`<div class="c" style="margin-bottom:10px"><b>Mode tamu</b><p class="m" style="margin:4px 0 10px">Anda masuk tanpa akun. Data contoh hanya tersimpan di perangkat ini dan tidak bisa dibuka dari HP atau laptop lain. Daftar usaha baru untuk menyimpan data Anda dengan PIN.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p s" data-a="greg">${ic('plus')}Daftar usaha baru</button><button class="btn s" data-a="gexit">${ic('login')}Masuk dengan PIN</button></div></div>`:'';
+  return `<h1>Lainnya</h1><p class="sub">${GUEST?'Profil, produk, dan data':'Profil, produk, data, dan keamanan'}</p>${msg?`<p><b>${msg}</b></p>`:''}${gb}${lost}${demo}${prof}${prod}${dat}${GUEST?'':aman}
+  <div class="c" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="m" style="margin:0">Penyimpanan: ${esc(stat||'-')}</span><button class="btn s" data-a="${GUEST?'gexit':'logout'}">${ic('logout')}Keluar</button></div>
   <div class="ft"><img class="ftlogo" src="/logo-full.png" alt="KonsiKu"><p class="ver">Versi ${APP_V}<br><a href="/privacy" style="color:inherit">Kebijakan privasi</a> · <a href="/syarat" style="color:inherit">Syarat penggunaan</a> · <a href="/hapus-akun" style="color:inherit">Info hapus akun</a></p></div>`}
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.k){d.open?MO.add(d.dataset.k):MO.delete(d.dataset.k)}},true);
 const WL=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
@@ -1359,6 +1363,7 @@ document.addEventListener('click',async e=>{
   else if(a==='pkadd'){if(PKD.length>=60){$('#pke').textContent='Maksimal 60 produk';return}PKD.push({n:'',h:''});pkDraw(PKD.length-1)}
   else if(a==='pkdel'){PKD.splice(+b.dataset.r,1);if(!PKD.length)PKD.push({n:'',h:''});pkDraw()}
   else if(a==='pksort'){PKD.sort((x,y)=>String(x.n).trim()===''?1:String(y.n).trim()===''?-1:String(x.n).localeCompare(String(y.n),'id',{sensitivity:'base'}));pkDraw()}
+  else if(a==='rmdemo'&&GUEST){if(await askC('Hapus data contoh dan keluar dari mode tamu?')){LS.d('rr77guest');GUEST=false;S=null;lock()}}
   else if(a==='rmdemo'){if(await askC('Hapus semua data contoh? Anda akan kembali ke layar awal.')){S={outlets:[{name:'Contoh',items:[]}],pay:[],bahan:[],mov:[],rek:[]};save();render()}}
   else if(a==='rmlogo'){delete S.logo;save();msg='Logo dihapus';render()}
   else if(a==='bin'||a==='bout'||a==='bnew'||a==='eb'||a==='bop')openG(a==='bin'?'in':a==='bout'?'out':a==='bop'?'opname':'master',b.dataset.id)
@@ -1388,7 +1393,10 @@ document.addEventListener('click',async e=>{
   else if(a==='pedit'){const x=S.pay.find(y=>y.id===b.dataset.id);if(x)openP(x.o,false,x.id)}
   else if(a==='addpay')openP(+b.dataset.o||0,b.dataset.f==='1');
   else if(a==='pdel'){if(!await askC('Hapus pembayaran ini? Sisa tagihan akan bertambah lagi.'))return;S.pay=S.pay.filter(x=>x.id!==b.dataset.id);save();msg='Pembayaran dihapus';render()}
-  else if(a==='pin'){const v=$('#pin').value;if(!v)return;await sepAccount(v);PIN=v;LS.s('rr77pin',v);boot()}
+  else if(a==='pin'){const v=$('#pin').value;if(!v)return;await sepAccount(v);LS.d('rr77guest');GUEST=false;PIN=v;LS.s('rr77pin',v);boot()}
+  else if(a==='guest'){S=demoData();norm();GUEST=true;OB=null;per='bln';tab='home';cache();msg='Anda masuk tanpa akun. Data contoh ini hanya tersimpan di perangkat ini.';render();setStat('Mode tamu: tersimpan di perangkat ini')}
+  else if(a==='gexit'){if(!await askC('Keluar dari mode tamu? Data contoh dan perubahan Anda di mode ini akan dihapus dari perangkat.'))return;LS.d('rr77guest');GUEST=false;S=null;lock()}
+  else if(a==='greg'){LS.d('rr77guest');GUEST=false;S=null;OB=mkOB('reg');obRender()}
   else if(a==='savefile'){const nm=(S.nama||'KonsiKu').replace(/[^\w\-]+/g,'-').replace(/^-+|-+$/g,'')||'KonsiKu';
     try{const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})),x=document.createElement('a');x.href=u;x.download=`konsiku-${nm}-${iso(new Date())}.json`;document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);S.backupAt=Date.now();save();msg='File cadangan disimpan (cek folder Unduhan)'}catch(x){msg='Gagal menyimpan file'}render()}
   else if(a==='chpin'){
