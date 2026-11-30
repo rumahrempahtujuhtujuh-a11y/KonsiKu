@@ -146,6 +146,7 @@ Tampilan mengikuti **lebar layar** (viewport), bukan jenis perangkat:
 - **Perapian**: Biaya (Per kategori dan Riwayat berbentuk tabel), kepala kartu Outlet (nama, tombol, tiga angka Titipan/Dibayar/Sisa), rincian Laporan (4 kolom, angka lebih lega), kolom tanggal tidak terpotong.
 
 ## Versi
+- **2.4.6** (30 Nov 2026): layar masuk disederhanakan: tanpa header, satu layar penuh tanpa scroll.
 - **2.4.5** (30 Nov 2026): layar masuk punya pilihan **Masuk tanpa akun** yang langsung membuka data contoh (mode tamu). Data tamu hanya tersimpan di perangkat, tidak dikirim ke server, dan bisa diganti dengan mendaftar usaha baru.
 - **2.4.4** (29 Nov 2026): perbaikan menu Biaya yang tidak bisa terbuka di 2.4.3 (kesalahan pada pilihan bulan/periode di Laba Rugi).
 - **2.4.3** (29 Nov 2026): Laba Rugi (menu Biaya) bisa dilihat per periode pembayaran: periode = sehari setelah pembayaran sebelumnya sampai tanggal pembayaran; pendapatan = pembayaran pada periode itu, biaya dan bahan terpakai menurut tanggal masing-masing. Ada ringkasan per periode yang bisa diketuk, dan PDF/WA ikut periode terpilih.

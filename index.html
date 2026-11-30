@@ -417,6 +417,15 @@ nav:empty{display:none}
 .lcl td.n .gr{font-weight:700}
 .lcl tfoot td.n{font-size:clamp(.72rem,3.6vw,.85rem)}
 .bh th,.bh td{padding-left:3px;padding-right:3px}.bh th:first-child,.bh td:first-child{padding-left:6px}.bh td.n{padding-right:4px}
+.gk{display:block;width:100%}
+html:has(.lkpage),body:has(.lkpage){overflow:hidden;height:100%}
+body:has(.lkpage) header{display:none!important}
+body:has(.lkpage) main{margin:0 auto!important;max-width:440px!important;padding:0 24px!important}
+.lkpage{box-sizing:border-box;height:100vh;height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:22px;padding:calc(env(safe-area-inset-top,0px) + 12px) 0 calc(env(safe-area-inset-bottom,0px) + 12px)}
+.lkpage .lkt{text-align:center}
+.lkpage .lkfull{width:min(260px,78%);margin:0 auto}
+.lkpage .lkf .pinm{width:100%;box-sizing:border-box;text-align:center}
+.lkpage .ver{text-align:center;margin:0;font-size:.76rem}
 </style>
 </head>
 <body>
@@ -560,7 +569,7 @@ async function aidOf(p){try{const b=await crypto.subtle.digest('SHA-256',new Tex
 // Salinan data di perangkat hanya milik satu PIN. Bila PIN yang masuk berbeda, salinan pengguna sebelumnya dibuang agar data tidak bercampur.
 async function sepAccount(p){const a=await aidOf(p);if(LS.g('rr77aid')!==a){['rr77v2','rr77rev','rr77dirty','rr77lost','rr77base','rr77logo','rr77nama'].forEach(k=>LS.d(k));LS.s('rr77aid',a)}}
 function lock(m){S=null;OB=null;GUEST=false;LS.d('rr77logo');LS.d('rr77nama');document.title='KonsiKu';$('#lo').hidden=true;hdr();$('#nav').innerHTML='';
-  $('#app').innerHTML=`<div class="lk"><img class="lkfull" src="/logo-full.png" alt="KonsiKu"><h1 class="sr">KonsiKu</h1><p class="sub">Masukkan PIN untuk masuk ke usaha Anda</p></div><div class="c"><label style="margin-top:0">PIN</label><input type="${PT}" class="pinm" id="pin" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" maxlength="32">${m?`<p class="m" style="color:#dc2626;margin:8px 0 0">${esc(m)}</p>`:''}<button class="btn p" data-a="pin" style="margin-top:14px;width:100%;justify-content:center">${ic('login')}Masuk</button><div style="text-align:center;margin-top:8px"><button class="gk" data-a="guest">Masuk tanpa akun</button></div></div><div class="lk" style="padding:22px 0 0"><p class="m" style="margin:0 0 10px">Belum punya usaha di KonsiKu?</p><button class="btn" data-a="ob-reg">${ic('plus')}Daftar usaha baru</button><p class="ver">Versi ${APP_V}<br><a href="/privacy" style="color:inherit">Kebijakan privasi</a> · <a href="/syarat" style="color:inherit">Syarat penggunaan</a></p></div>`}
+  $('#app').innerHTML=`<div class="lkpage"><div class="lkt"><img class="lkfull" src="/logo-full.png" alt="KonsiKu"><h1 class="sr">KonsiKu</h1></div><div class="lkf"><input type="${PT}" class="pinm" id="pin" aria-label="PIN" placeholder="Masukkan PIN" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" maxlength="32">${m?`<p class="m" style="color:#dc2626;margin:8px 0 0;text-align:center">${esc(m)}</p>`:''}<button class="btn p" data-a="pin" style="margin-top:14px;width:100%;justify-content:center">${ic('login')}Masuk</button><button class="gk" data-a="guest">Masuk tanpa akun</button><button class="btn" data-a="ob-reg" style="width:100%;justify-content:center">${ic('plus')}Daftar usaha baru</button></div><p class="ver">Versi ${APP_V} · <a href="/privacy" style="color:inherit">Privasi</a> · <a href="/syarat" style="color:inherit">Syarat</a></p></div>`}
 function fail(m){S=null;$('#lo').hidden=true;hdr();$('#nav').innerHTML='';$('#app').innerHTML=`<div class="lk">${brand()}<h1>Tidak bisa memuat</h1><p class="sub">${esc(m)}</p></div><button class="btn p" data-a="retry">Coba lagi</button>`}
 async function boot(){
   if(!PIN){const g=gLoad();if(g){S=g;GUEST=true;norm();OB=null;per='bln';tab='home';setStat('Mode tamu: tersimpan di perangkat ini');render();return}lock();return}
@@ -583,7 +592,7 @@ async function boot(){
     S=L;REV=lr;dirty=ld;norm();render();setStat('Offline: memakai salinan di perangkat ini')
   }else fail((res&&res.j&&res.j.error)||'Tidak bisa terhubung. Periksa internet.');
 }
-const APP_V='2.4.5',APP_D='30 Nov 2026';
+const APP_V='2.4.6',APP_D='30 Nov 2026';
 let tab='home',pre=0,msg='',per='bln';
 const act=o=>o.items.filter(i=>!i.c);
 // Titipan: qty = dititipkan, sold = terjual, ret = retur. Tagihan dihitung dari yang terjual. Data lama (tanpa sold) dianggap terjual semua. Sisa di outlet = titipan - terjual - retur.
