@@ -146,6 +146,7 @@ Tampilan mengikuti **lebar layar** (viewport), bukan jenis perangkat:
 - **Perapian**: Biaya (Per kategori dan Riwayat berbentuk tabel), kepala kartu Outlet (nama, tombol, tiga angka Titipan/Dibayar/Sisa), rincian Laporan (4 kolom, angka lebih lega), kolom tanggal tidak terpotong.
 
 ## Versi
+- **2.5.0** (4 Des 2026): **Tagihan sebagai foto (PNG)**. Tombol *Tagihan sebagai foto* di Beranda, *Foto rekap* di Laporan, dan *Foto* di Tagihan yang sudah ditutup membuat gambar tabel (No, Hari, Tanggal, Item, Titip, Retur, Laku, Harga, Jumlah dalam Rp, dan Sisa bila ada pembayaran sebagian) dengan logo usaha di atas, baris total, dan footer KonsiKu. Satu foto per outlet; dibagikan lewat menu bagikan HP (WhatsApp) atau diunduh bila tidak tersedia. Tagihan teks yang disalin tetap ada.
 - **2.4.9** (4 Des 2026): tabel tagihan dan rekap WhatsApp kini punya kolom Titip, Retur, Laku, Jumlah (dan Sisa). Rincian di Laporan juga menampilkan Titip/Retur/Laku.
 - **2.4.8** (4 Des 2026): teks tagihan untuk WhatsApp kini berbentuk tabel rata (No, Tanggal, Porsi, Jumlah, dan Sisa bila ada pembayaran sebagian) dengan baris total.
 - **2.4.7** (1 Des 2026): Laporan > Analisa: bagian baru **Produk tidak laku** (jumlah, persen, nilai Rp, per produk, per outlet, catatan terbaru) dan baris evaluasi baru. Hari tertinggi/terendah tidak lagi dobel saat data baru 1 hari.
