@@ -593,7 +593,7 @@ async function boot(){
     S=L;REV=lr;dirty=ld;norm();render();setStat('Offline: memakai salinan di perangkat ini')
   }else fail((res&&res.j&&res.j.error)||'Tidak bisa terhubung. Periksa internet.');
 }
-const APP_V='2.5.3',APP_D='4 Des 2026';
+const APP_V='2.5.4',APP_D='4 Des 2026';
 let tab='home',pre=0,msg='',per='bln';
 const act=o=>o.items.filter(i=>!i.c);
 // Titipan: qty = dititipkan, sold = terjual, ret = retur. Tagihan dihitung dari yang terjual. Data lama (tanpa sold) dianggap terjual semua. Sisa di outlet = titipan - terjual - retur.
@@ -683,25 +683,18 @@ function out(){
     <div class="ouf"><label class="btn s" for="olg${oi}" style="margin:0;text-transform:none;letter-spacing:0">${ic3('doc')}${o.logo?'Ganti':'Logo mitra'}</label><input type="file" id="olg${oi}" data-olg="${oi}" accept="image/*" style="display:none">${o.logo?`<button class="btn s" data-a="rmologo" data-o="${oi}" aria-label="Hapus logo mitra">Hapus</button>`:''}<button class="btn s" data-a="add" data-o="${oi}">${ic3('plus')}Tambah titipan</button></div>`+(body||'<span class="d">Belum ada titipan.</span>')+`</div>`}).join('');
 }
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('og'))FOLD[d.dataset.k]=d.open},true);
-// Tabel teks untuk WhatsApp. Dibuat sempit (maks. ~25 karakter) agar tidak terpotong di layar HP, dengan pemisah "|" supaya WhatsApp tidak menganggap deretan angka sebagai nomor telepon (garis bawah).
-const WA_LEG='_Ttp = titip, Rtr = retur, Lku = laku_';
+// Daftar teks untuk WhatsApp: tiap titipan 2 baris (tanggal + jumlah rupiah, lalu titip/retur/laku). Tanpa blok monospasi karena kolom rata mudah terpotong di HP berukuran huruf besar.
 function ttab(rows,showSisa){
-  const sdw=d=>{const x=pd(d);return x.getDate()+'/'+(x.getMonth()+1)};
+  const sdw=d=>{const x=pd(d);return DY[x.getDay()].slice(0,3)+' '+x.getDate()+' '+MS[x.getMonth()]};
   const G=new Map();rows.forEach(r=>{const k=r.i.prod.trim().toLowerCase();(G.get(k)||G.set(k,{n:r.i.prod.trim(),L:[]}).get(k)).L.push(r)});
   const multi=G.size>1;
   const block=g=>{
-    const H=['Tgl','Ttp','Rtr','Lku','Jumlah'];
-    const R=g.L.map(r=>[sdw(r.i.date),fq(r.i.qty),fq(r.i.ret||0),fq(sq(r.i)),rp(r.full)]);
     const sm=f=>g.L.reduce((a,r)=>a+f(r),0);
-    const T=['Total',fq(sm(r=>r.i.qty)),fq(sm(r=>r.i.ret||0)),fq(sm(r=>sq(r.i))),rp(sm(r=>r.full))];
-    const W=H.map((h,c)=>Math.max(h.length,T[c].length,...R.map(x=>x[c].length)));
-    const ln=x=>x.map((v,c)=>c===0?String(v).padEnd(W[c]):String(v).padStart(W[c])).join('|');
-    const sep=W.map(w=>'-'.repeat(w)).join('+');
-    const sisa=showSisa?g.L.filter(r=>(r.sisa||0)>0&&r.sisa<r.full).map(r=>'Sisa '+sdw(r.i.date)+' : Rp.'+rp(r.sisa)):[];
-    return '```\n'+ln(H)+'\n'+sep+'\n'+R.map(ln).join('\n')+'\n'+sep+'\n'+ln(T)+'\n```'+(sisa.length?'\n'+sisa.join('\n'):'');
+    const E=g.L.map((r,n)=>'*'+(n+1)+'. '+sdw(r.i.date)+'* : Rp.'+rp(r.full)+(showSisa&&(r.sisa||0)>0&&r.sisa<r.full?' (sisa Rp.'+rp(r.sisa)+')':'')+'\n    Titip '+fq(r.i.qty)+' · Retur '+fq(r.i.ret||0)+' · Laku '+fq(sq(r.i)));
+    return E.join('\n')+'\n*Total* : Titip '+fq(sm(r=>r.i.qty))+' · Retur '+fq(sm(r=>r.i.ret||0))+' · Laku '+fq(sm(r=>sq(r.i)));
   };
   const gs=[...G.values()];
-  return {one:multi?'':gs[0].n,t:multi?gs.map(g=>'*'+g.n+'*\n'+block(g)).join('\n'):block(gs[0])};
+  return {one:multi?'':gs[0].n,t:multi?gs.map(g=>'\n*'+g.n+'*\n'+block(g)).join('\n'):block(gs[0])};
 }
 function report(){
   const rows=[];
@@ -710,7 +703,6 @@ function report(){
   const sum=L=>L.reduce((s,x)=>s+x.left,0);
   let t='Bismillah,  list titipan '+(S.nama||'KonsiKu')+' :\n';
   rows.forEach((r,k)=>{const w=ttab(r.L.map(x=>({i:x.i,full:x.full,sisa:x.left})),r.L.some(x=>x.left<x.full));t+=`\n*${String.fromCharCode(65+k)}. Outlet ${r.o.name}*${w.one?' ('+w.one+')':''}\n${w.t}\n*Total tagihan ${short(r.o.name)} : Rp.${rp(sum(r.L))},-*\n`});
-  t+='\n'+WA_LEG+'\n';
   if(rows.length>1)t+=`\n*Total tagihan semua : Rp.${rp(rows.reduce((s,r)=>s+sum(r.L),0))},-*\n`;
   return t+payInfo();
 }
@@ -825,7 +817,6 @@ function clus(oi,cid){return plan(oi,cid).res}
 function CL(){const r=[];S.outlets.forEach((o,oi)=>{[undefined,...(S.rek||[]).filter(x=>x.o===oi).map(x=>x.id)].forEach(cid=>clus(oi,cid).forEach(c=>r.push(c)))});return r.sort((a,b)=>b.p.date.localeCompare(a.p.date))}
 function ctext(c){const o=S.outlets[c.oi],p=c.p;let t='Bismillah,  rekap titipan '+(S.nama||'KonsiKu')+' :\n\nOutlet '+o.name+'\nPembayaran '+fd(p.date)+' ('+(p.m||'Tunai')+')'+(p.ket?' - '+p.ket:'')+'\n\n';
   {const w=ttab(c.L.map(l=>({i:l.i,full:l.full,sisa:l.rest})),c.L.some(l=>l.rest>0));t+=(w.one?'*'+w.one+'*\n':'')+w.t+'\n'}
-  t+='\n'+WA_LEG+'\n';
   t+=`\n*Total dibayar : Rp.${rp(p.amt)},-*\n`;if(c.lebih>0)t+=`Kelebihan bayar : Rp.${rp(c.lebih)},-\n`;return t}
 const KAT=['Kemasan','Upah / gaji','Transport / BBM','Listrik, gas, air','Sewa','Promosi','Peralatan','Lain-lain'];
 const PLB={bln:'bulan ini','7':'7 hari terakhir',all:'semua waktu'};
