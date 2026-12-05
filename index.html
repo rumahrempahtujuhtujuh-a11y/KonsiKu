@@ -593,7 +593,7 @@ async function boot(){
     S=L;REV=lr;dirty=ld;norm();render();setStat('Offline: memakai salinan di perangkat ini')
   }else fail((res&&res.j&&res.j.error)||'Tidak bisa terhubung. Periksa internet.');
 }
-const APP_V='2.5.2',APP_D='4 Des 2026';
+const APP_V='2.5.3',APP_D='4 Des 2026';
 let tab='home',pre=0,msg='',per='bln';
 const act=o=>o.items.filter(i=>!i.c);
 // Titipan: qty = dititipkan, sold = terjual, ret = retur. Tagihan dihitung dari yang terjual. Data lama (tanpa sold) dianggap terjual semua. Sisa di outlet = titipan - terjual - retur.
@@ -720,18 +720,18 @@ const sd3=s=>{const t=pd(s);return String(t.getDate()).padStart(2,'0')+' '+MS[t.
 const fslug=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'outlet';
 function tagRR(x,px,py,w,h,r){const R=Array.isArray(r)?r:[r,r,r,r];x.beginPath();x.moveTo(px+R[0],py);x.lineTo(px+w-R[1],py);x.arcTo(px+w,py,px+w,py+R[1],R[1]);x.lineTo(px+w,py+h-R[2]);x.arcTo(px+w,py+h,px+w-R[2],py+h,R[2]);x.lineTo(px+R[3],py+h);x.arcTo(px,py+h,px,py+h-R[3],R[3]);x.lineTo(px,py+R[0]);x.arcTo(px,py,px+R[0],py,R[0]);x.closePath()}
 async function tagPng(o){
-  const FS='"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',Z=2,PAD=70,RH=84,HH=200,TH=100,XH=52;
+  const FS='"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',Z=2,PAD=70,RH=66,HH=200,TH=80,XH=46;
   try{await Promise.all([500,600,700].map(w=>document.fonts.load(w+' 20px "Plus Jakarta Sans"')))}catch(e){}
   const[logo,mark,plg]=await Promise.all([imgLoad(logoSrc()),imgLoad('/icon-192.png'),o.plogo&&okOL(o.plogo)?imgLoad(o.plogo):null]);
   const rows=o.rows,sis=!!o.showSisa,fnt=(w,s)=>w+' '+s+'px '+FS;
   const cv=document.createElement('canvas'),x=cv.getContext('2d'),rpx=n=>'Rp'+rp(n);
   const mw=(t,w,s)=>{x.font=fnt(w,s);return x.measureText(t).width};
   const sum=f=>rows.reduce((a,r)=>a+f(r),0);
-  const itemW=Math.min(320,Math.max(110,mw('Item',600,19),...rows.map(r=>mw(r.i.prod,500,26))));
-  const itemX=PAD+295,CW=[['Titip',95],['Retur',100],['Laku',90],['Harga',160],['Jumlah',215]].concat(sis?[['Sisa',210]]:[]);
-  let cx=itemX+itemW+30;const E=CW.map(c=>cx+=c[1]);const W=Math.max(1000,cx+PAD);
+  const itemW=Math.min(320,Math.max(110,mw('Item',600,17),...rows.map(r=>mw(r.i.prod,500,22))));
+  const itemX=PAD+235,CW=[['Titip',80],['Retur',84],['Laku',74],['Harga',130],['Jumlah',170]].concat(sis?[['Sisa',165]]:[]);
+  let cx=itemX+itemW+30;const E=CW.map(c=>cx+=c[1]);const W=Math.max(860,cx+PAD);
   const sh=Math.round(PAD*0);const tot=sum(r=>sis?r.sisa:r.full);
-  const ex=(sis?[{l:'Total tagihan (sisa)',v:rpx(tot),b:1,c:'#B91C1C'}]:[]).concat(o.extra||[]);
+  const ex=(sis?[{l:'Total tagihan (sisa)',v:rpx(tot),b:1,c:'#B91C1C'}]:[]).concat(o.extra||[]).sort((a,b)=>(a.l==='Pembayaran ke')-(b.l==='Pembayaran ke'));
   const yR=30+HH+14+46,yT=yR+RH*rows.length+14,yX=yT+TH+12,yB=yX+ex.length*(XH+8)+(ex.length?8:14),BH=70,H=yB+BH+30;
   cv.width=W*Z;cv.height=H*Z;x.scale(Z,Z);x.textBaseline='middle';
   const T=(t,px,py,w,s,c,al)=>{x.font=fnt(w,s);x.fillStyle=c;x.textAlign=al||'left';x.fillText(t,px,py)};
@@ -753,33 +753,33 @@ async function tagPng(o){
     const k=Math.min(96/plg.width,96/plg.height),w=plg.width*k,h=plg.height*k;x.drawImage(plg,px+60-w/2,130-h/2,w,h)}
   // judul kolom
   const hy=30+HH+14+22;
-  T('No',PAD,hy,600,19,'#6B7280');T('Hari',PAD+50,hy,600,19,'#6B7280');T('Tanggal',PAD+135,hy,600,19,'#6B7280');T('Item',itemX,hy,600,19,'#6B7280');
-  CW.forEach((c,k)=>T(c[0],E[k],hy,600,19,'#6B7280','right'));
+  T('No',PAD,hy,600,17,'#6B7280');T('Hari',PAD+40,hy,600,17,'#6B7280');T('Tanggal',PAD+110,hy,600,17,'#6B7280');T('Item',itemX,hy,600,17,'#6B7280');
+  CW.forEach((c,k)=>T(c[0],E[k],hy,600,17,'#6B7280','right'));
   x.fillStyle='#E5E7EB';x.fillRect(PAD,yR-4,W-2*PAD,2);
   // baris
   rows.forEach((r,n)=>{
     const y0=yR+n*RH,cy=y0+RH/2,d=pd(r.i.date),ret=r.i.ret||0;
     if(n%2===0){tagRR(x,50,y0+4,W-100,RH-8,14);x.fillStyle='#F0FDF4';x.fill()}
-    T(String(n+1),PAD,cy,500,26,'#6B7280');
-    T(DY[d.getDay()].slice(0,3),PAD+50,cy,700,28,'#14532D');
-    T(sd3(r.i.date),PAD+135,cy,500,28,'#374151');
-    T(clip(r.i.prod,itemW,500,26),itemX,cy,500,26,'#374151');
-    T(fq(r.i.qty),E[0],cy,500,30,'#111827','right');
-    if(ret>0){const t=fq(ret),w=mw(t,700,30);tagRR(x,E[1]-w-18,cy-22,w+36,44,22);x.fillStyle='#FEE2E2';x.fill();T(t,E[1],cy,700,30,'#B91C1C','right')}
-    else T('0',E[1],cy,500,30,'#9CA3AF','right');
-    T(fq(sq(r.i)),E[2],cy,700,30,'#15803D','right');
-    T(rpx(r.i.price),E[3],cy,500,28,'#374151','right');
-    T(rpx(r.full),E[4],cy,600,30,'#111827','right');
-    if(sis)T(r.sisa>0?rpx(r.sisa):'Lunas',E[5],cy,700,30,r.sisa>0?'#B91C1C':'#15803D','right');
+    T(String(n+1),PAD,cy,500,22,'#6B7280');
+    T(DY[d.getDay()].slice(0,3),PAD+40,cy,700,22,'#14532D');
+    T(sd3(r.i.date),PAD+110,cy,500,22,'#374151');
+    T(clip(r.i.prod,itemW,500,22),itemX,cy,500,22,'#374151');
+    T(fq(r.i.qty),E[0],cy,500,24,'#111827','right');
+    if(ret>0){const t=fq(ret),w=mw(t,700,24);tagRR(x,E[1]-w-14,cy-16,w+28,32,16);x.fillStyle='#FEE2E2';x.fill();T(t,E[1],cy,700,24,'#B91C1C','right')}
+    else T('0',E[1],cy,500,24,'#9CA3AF','right');
+    T(fq(sq(r.i)),E[2],cy,700,24,'#15803D','right');
+    T(rpx(r.i.price),E[3],cy,500,22,'#374151','right');
+    T(rpx(r.full),E[4],cy,600,24,'#111827','right');
+    if(sis)T(r.sisa>0?rpx(r.sisa):'Lunas',E[5],cy,700,24,r.sisa>0?'#B91C1C':'#15803D','right');
   });
   // total
   tagRR(x,50,yT,W-100,TH,20);x.fillStyle='#16A34A';x.fill();
-  const ty=yT+TH/2;T('TOTAL',PAD,ty,700,30,'#fff');
-  T(fq(sum(r=>r.i.qty)),E[0],ty,700,32,'#fff','right');T(fq(sum(r=>r.i.ret||0)),E[1],ty,700,32,'#fff','right');T(fq(sum(r=>sq(r.i))),E[2],ty,700,32,'#fff','right');
-  T(rpx(sum(r=>r.full)),E[4],ty,700,32,'#fff','right');if(sis)T(rpx(sum(r=>r.sisa)),E[5],ty,700,32,'#fff','right');
+  const ty=yT+TH/2;T('TOTAL',PAD,ty,700,24,'#fff');
+  T(fq(sum(r=>r.i.qty)),E[0],ty,700,26,'#fff','right');T(fq(sum(r=>r.i.ret||0)),E[1],ty,700,26,'#fff','right');T(fq(sum(r=>sq(r.i))),E[2],ty,700,26,'#fff','right');
+  T(rpx(sum(r=>r.full)),E[4],ty,700,26,'#fff','right');if(sis)T(rpx(sum(r=>r.sisa)),E[5],ty,700,26,'#fff','right');
   // baris tambahan (total dibayar, sisa, rekening, dst)
   ex.forEach((e,k)=>{const y0=yX+k*(XH+8),cy=y0+XH/2;tagRR(x,50,y0,W-100,XH,14);x.fillStyle='#F3F4F6';x.fill();
-    T(e.l,PAD,cy,500,24,'#6B7280');T(clip(String(e.v),W-2*PAD-mw(e.l,500,24)-30,e.b?700:600,28),W-PAD,cy,e.b?700:600,28,e.c||'#111827','right')});
+    T(e.l,PAD,cy,500,20,'#6B7280');T(clip(String(e.v),W-2*PAD-mw(e.l,500,20)-30,e.b?700:600,24),W-PAD,cy,e.b?700:600,24,e.c||'#111827','right')});
   // footer
   tagRR(x,30,yB,W-60,BH,[0,0,28,28]);x.fillStyle='#F0FDF4';x.fill();x.fillStyle='#DCFCE7';x.fillRect(PAD,yB,W-2*PAD,2);
   const by=yB+BH/2+1,nm='KonsiKu',dt='Dicetak '+sd3(iso(new Date())),nw=mw(nm,700,22),dw=mw(dt,500,16),gw=34+10+nw+16+1+16+dw,gx=(W-gw)/2;

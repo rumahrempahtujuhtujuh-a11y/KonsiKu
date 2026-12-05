@@ -146,6 +146,7 @@ Tampilan mengikuti **lebar layar** (viewport), bukan jenis perangkat:
 - **Perapian**: Biaya (Per kategori dan Riwayat berbentuk tabel), kepala kartu Outlet (nama, tombol, tiga angka Titipan/Dibayar/Sisa), rincian Laporan (4 kolom, angka lebih lega), kolom tanggal tidak terpotong.
 
 ## Versi
+- **2.5.3** (4 Des 2026): tagihan foto: ukuran angka dan baris diperkecil, rekening (Pembayaran ke) selalu di baris paling bawah.
 - **2.5.2** (4 Des 2026): tabel teks WhatsApp dipersempit (25 karakter, pemisah |) agar rapi di HP dan angka tidak bergaris bawah.
 - **2.5.1** (4 Des 2026): menu Outlet menampilkan nama outlet saja (tanpa kata "Outlet"). Tiap outlet bisa diberi **logo mitra** (tombol *Logo mitra* di kartu outlet; *Ganti logo* / *Hapus logo* setelahnya). Logo tampil di kartu outlet, daftar lain yang memakai avatar outlet, dan di pojok kanan atas foto tagihan, rekap, serta tagihan ditutup. Server memeriksa logo outlet (PNG/JPEG/WEBP/GIF, maksimal 80.000 karakter).
 - **2.5.0** (4 Des 2026): **Tagihan sebagai foto (PNG)**. Tombol *Tagihan sebagai foto* di Beranda, *Foto rekap* di Laporan, dan *Foto* di Tagihan yang sudah ditutup membuat gambar tabel (No, Hari, Tanggal, Item, Titip, Retur, Laku, Harga, Jumlah dalam Rp, dan Sisa bila ada pembayaran sebagian) dengan logo usaha di atas, baris total, dan footer KonsiKu. Satu foto per outlet; dibagikan lewat menu bagikan HP (WhatsApp) atau diunduh bila tidak tersedia. Tagihan teks yang disalin tetap ada.
