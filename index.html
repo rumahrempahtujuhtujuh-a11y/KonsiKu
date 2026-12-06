@@ -593,7 +593,7 @@ async function boot(){
     S=L;REV=lr;dirty=ld;norm();render();setStat('Offline: memakai salinan di perangkat ini')
   }else fail((res&&res.j&&res.j.error)||'Tidak bisa terhubung. Periksa internet.');
 }
-const APP_V='2.5.4',APP_D='4 Des 2026';
+const APP_V='2.5.5',APP_D='4 Des 2026';
 let tab='home',pre=0,msg='',per='bln';
 const act=o=>o.items.filter(i=>!i.c);
 // Titipan: qty = dititipkan, sold = terjual, ret = retur. Tagihan dihitung dari yang terjual. Data lama (tanpa sold) dianggap terjual semua. Sisa di outlet = titipan - terjual - retur.
@@ -903,13 +903,7 @@ function labaRugi(){
   ${opr.length?opr.map(x=>row(esc(x.l),R(x.v),D)).join(''):row('<span class="lrd">Belum ada biaya operasional</span>',D,D)}
   ${row('Total Beban Operasional',R(TOP),D,'lrt2')}
   </tbody><tfoot><tr class="${NET>=0?'lrok':'lrno'}"><td>LABA / (RUGI) BERSIH</td><td class="n">${NET<0?R(-NET):D}</td><td class="n">${NET>=0?R(NET):D}</td></tr></tfoot></table></div>
-  <p class="m" style="margin:10px 2px 0">${lrNote(c)}</p>
   <div class="acts" style="margin:14px 0 0"><button class="btn p" data-a="lrpdf">${ic3('doc')}Export PDF</button><button class="btn wa" data-a="lrwa"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.7-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>Kirim ke WA</button></div>${sum}</div>`}
-// Catatan rumus laba rugi (dipakai di layar dan PDF)
-function lrNote(c){
-  const pvt=c.pv.length?' Piutang aktif saat ini Rp '+rp(c.TP)+' ('+c.pv.map(x=>x.l.replace('Tagihan — ','')+' Rp '+rp(x.v)).join(', ')+') adalah tagihan yang belum dibayar dan tidak mengurangi laba.':'';
-  return 'Rumus: Laba kotor = Pendapatan − Beban pokok bahan baku. Laba bersih = Laba kotor − Beban operasional. Beban pokok bahan baku = Persediaan awal + Pembelian − Persediaan akhir (belanja bahan bukan biaya; baru menjadi beban saat bahan dipakai, dinilai harga rata-rata bergerak). '+(c.basis==='akrual'?'Pendapatan diakui saat titipan terjual (jumlah terjual × harga), sudah dibayar atau belum, sehingga sepadan dengan bahan yang dipakai.':'Pendapatan diakui saat pembayaran masuk (basis kas); bahan yang dipakai untuk titipan yang belum dibayar sudah menjadi beban.')+pvt+(c.mode==='per'?' Periode '+c.label+': dihitung sejak sehari setelah pembayaran sebelumnya sampai tanggal pembayaran ini. Biaya dan pemakaian bahan dihitung menurut tanggalnya masing-masing.':' Bulan '+MNm(c.ym)+'.')}
-
 // ===== PDF laba rugi (tanpa pustaka luar): huruf Helvetica bawaan PDF, logo disisipkan sebagai JPEG =====
 const HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
 const HB=[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
@@ -981,8 +975,6 @@ async function lrPdf(){
   P.text(L+4,y+20,'LABA / (RUGI) BERSIH',{b:1,z:11});
   if(c.NET<0)P.text(DB,y+20,R(-c.NET),{b:1,z:11,al:'r',c:col});else P.text(RT-4,y+20,R(c.NET),{b:1,z:11,al:'r',c:col});
   y+=32;P.line(L,y,RT,2);y+=16;
-  const nl=pdWrap(lrNote(c),0,8,TW);if(y+nl.length*10>800){P.newPage();y=40}
-  nl.forEach((t,i)=>P.text(L,y+i*10,t,{z:8,c:G}));
   P.text(RT,815,'Dibuat dengan KonsiKu · '+fd(iso(new Date())),{z:8,al:'r',c:G});
   return P.blob()}
 const lrFile=()=>`Laporan-Laba-Rugi-${lrSlug()}-${S.lrMode==='per'?'periode-'+LRP:LRM}.pdf`;

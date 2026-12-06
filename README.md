@@ -146,6 +146,7 @@ Tampilan mengikuti **lebar layar** (viewport), bukan jenis perangkat:
 - **Perapian**: Biaya (Per kategori dan Riwayat berbentuk tabel), kepala kartu Outlet (nama, tombol, tiga angka Titipan/Dibayar/Sisa), rincian Laporan (4 kolom, angka lebih lega), kolom tanggal tidak terpotong.
 
 ## Versi
+- **2.5.5** (6 Des 2026): catatan rumus di bawah Laporan Laba Rugi dihapus (layar dan PDF).
 - **2.5.4** (6 Des 2026): teks WhatsApp diganti daftar 2 baris per titipan (tanpa tabel monospasi) agar tidak terpotong di HP berhuruf besar.
 - **2.5.3** (4 Des 2026): tagihan foto: ukuran angka dan baris diperkecil, rekening (Pembayaran ke) selalu di baris paling bawah.
 - **2.5.2** (4 Des 2026): tabel teks WhatsApp dipersempit (25 karakter, pemisah |) agar rapi di HP dan angka tidak bergaris bawah.
