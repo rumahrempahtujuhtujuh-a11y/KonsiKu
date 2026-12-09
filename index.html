@@ -415,6 +415,9 @@ body:has(.lkpage) main{margin:0 auto!important;max-width:440px!important;padding
 .lkpage .lkfull{width:min(260px,78%);margin:0 auto}
 .lkpage .lkf .pinm{width:100%;box-sizing:border-box;text-align:center}
 .lkpage .ver{text-align:center;margin:0;font-size:.76rem}
+/* Menu bawah tanpa latar putih: bar transparan, hanya memudar ke warna halaman agar isi yang tergulir tidak bertabrakan dengan ikon */
+nav{left:0;right:0;bottom:0;max-width:none;margin:0;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;background:linear-gradient(to top,var(--bg) 62%,transparent);padding:22px max(10px,calc((100% - 616px)/2)) calc(env(safe-area-inset-bottom,0px) + 6px)}
+nav button:hover{background:none}
 </style>
 </head>
 <body>
@@ -582,7 +585,7 @@ async function boot(){
     S=L;REV=lr;dirty=ld;norm();render();setStat('Offline: memakai salinan di perangkat ini')
   }else fail((res&&res.j&&res.j.error)||'Tidak bisa terhubung. Periksa internet.');
 }
-const APP_V='2.5.6',APP_D='4 Des 2026';
+const APP_V='2.5.7',APP_D='4 Des 2026';
 let tab='home',pre=0,msg='',per='bln';
 const act=o=>o.items.filter(i=>!i.c);
 // Titipan: qty = dititipkan, sold = terjual, ret = retur. Tagihan dihitung dari yang terjual. Data lama (tanpa sold) dianggap terjual semua. Sisa di outlet = titipan - terjual - retur.
