@@ -146,6 +146,7 @@ Tampilan mengikuti **lebar layar** (viewport), bukan jenis perangkat:
 - **Perapian**: Biaya (Per kategori dan Riwayat berbentuk tabel), kepala kartu Outlet (nama, tombol, tiga angka Titipan/Dibayar/Sisa), rincian Laporan (4 kolom, angka lebih lega), kolom tanggal tidak terpotong.
 
 ## Versi
+- **2.5.7** (16 Des 2026): status **Libur** untuk titipan yang tidak dibawa. Di form titipan centang *Libur*; entri tersimpan tanpa tagihan (Rp 0), tampil dengan label Libur di tabel Outlet, dan muncul sebagai baris *Libur* di daftar WhatsApp dan foto tagihan. Hari libur tidak dihitung pada Analisa dan statistik Beranda.
 - **2.5.6** (6 Des 2026): menu desktop disamakan dengan mobile (menu bawah, tanpa sidebar kiri).
 - **2.5.5** (6 Des 2026): catatan rumus di bawah Laporan Laba Rugi dihapus (layar dan PDF).
 - **2.5.4** (6 Des 2026): teks WhatsApp diganti daftar 2 baris per titipan (tanpa tabel monospasi) agar tidak terpotong di HP berhuruf besar.
