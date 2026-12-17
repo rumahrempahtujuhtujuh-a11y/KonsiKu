@@ -146,6 +146,7 @@ Tampilan mengikuti **lebar layar** (viewport), bukan jenis perangkat:
 - **Perapian**: Biaya (Per kategori dan Riwayat berbentuk tabel), kepala kartu Outlet (nama, tombol, tiga angka Titipan/Dibayar/Sisa), rincian Laporan (4 kolom, angka lebih lega), kolom tanggal tidak terpotong.
 
 ## Versi
+- **2.5.9** (17 Des 2026): tampilan Libur dirapikan. Tiap bulan punya kotak Libur berwarna amber berisi chip kecil (hari + tanggal, contoh *Rab 9 Des*); ketuk chip untuk mengubah, × untuk menghapus (dengan konfirmasi). Tombol *+ Libur* di bulan terbaru langsung membuka form dengan Libur tercentang. Kepala bulan dibuat dua baris: nama bulan dengan jumlah entri dan libur di kiri, total dengan status sisa atau lunas di kanan.
 - **2.5.8** (17 Des 2026): merapikan menu Outlet. Hari Libur dipisah dari daftar Lunas dan tampil sebagai chip tanggal (ketuk untuk ubah, × untuk hapus) serta tidak dihitung sebagai entri. Nama produk dan harga ditulis sekali di atas tabel bila seragam. Bulan yang sudah lunas dilipat, hanya bulan terbaru atau yang masih ada sisa yang terbuka. Outlet kosong tampil ringkas tanpa kotak total.
 - **2.5.7** (16 Des 2026): status **Libur** untuk titipan yang tidak dibawa. Di form titipan centang *Libur*; entri tersimpan tanpa tagihan (Rp 0), tampil dengan label Libur di tabel Outlet, dan muncul sebagai baris *Libur* di daftar WhatsApp dan foto tagihan. Hari libur tidak dihitung pada Analisa dan statistik Beranda.
 - **2.5.6** (6 Des 2026): menu desktop disamakan dengan mobile (menu bawah, tanpa sidebar kiri).

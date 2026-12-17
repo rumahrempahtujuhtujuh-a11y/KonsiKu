@@ -179,7 +179,15 @@ nav:empty{display:none}
 .pkr .pp{display:flex;align-items:center;gap:6px;margin:0;padding:0 0 0 12px;background:var(--inp);border-radius:12px;text-transform:none;letter-spacing:0}.pkr .pp span{color:var(--mu);font-weight:700;font-size:.85rem}.pkr .pp input{background:transparent;padding-left:0;width:100%}
 .pkr .bad{outline:2px solid #dc2626;border-radius:12px}.pkr .x{margin:0}
 .om{margin-top:14px}.omh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:6px 2px;border-bottom:2px solid var(--bd)}.omh b{font-size:.98rem}
-.og.om{margin-top:12px;border-top:2px solid var(--bd)}.og.om>summary b{font-size:.98rem}.og.om>summary .gs{font-weight:700;font-size:.8rem;text-align:right}.og.om .og{margin-left:6px}.pcap{font-size:.78rem;font-weight:700;color:var(--mu);padding:0 2px 6px}.tb td small{display:block;color:var(--mu);font-size:.7rem}.lib{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 6px 4px}.lib .chip{display:inline-flex;align-items:center;background:var(--inp);border-radius:99px;font-size:.76rem;font-weight:700}.lib .chip{border:1px solid var(--bd);gap:0}.lib .chip button{background:none;border:0;box-shadow:none;min-height:0;width:auto;margin:0;color:inherit;font:inherit;font-size:.76rem;font-weight:700;padding:4px 3px 4px 10px;cursor:pointer;text-transform:none;letter-spacing:0}.lib .chip .cx{padding:4px 9px 4px 3px;color:var(--mu)}
+.og.om{margin-top:12px;border-top:2px solid var(--bd)}.og.om>summary b{font-size:.98rem}.og.om>summary .gs{font-weight:700;font-size:.8rem;text-align:right}.og.om .og{margin-left:6px}.pcap{font-size:.78rem;font-weight:700;color:var(--mu);padding:0 2px 6px}.tb td small{display:block;color:var(--mu);font-size:.7rem}.og.om>summary{align-items:flex-start}.mh{display:flex;flex-direction:column;gap:2px;min-width:0}.mh small{font-size:.74rem;font-weight:600;color:var(--mu)}
+.og.om>summary .gs{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:.95rem;font-weight:800;text-align:right}.og.om>summary .gs small{font-size:.74rem;font-weight:700}.gs .sr{color:#dc2626}.gs .sl{color:#15803d}
+.lib{margin:12px 2px 4px;padding:10px 12px;border-radius:14px;background:rgba(245,158,11,.10);border:1px solid rgba(245,158,11,.28)}
+.libh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.libh b{font-size:.84rem;color:#b45309}.libh .m{font-size:.74rem;flex:1;min-width:0}
+.libh .lad{background:#f59e0b;color:#fff;border:0;border-radius:99px;font:inherit;font-size:.74rem;font-weight:800;padding:5px 12px;min-height:0;width:auto;margin:0;cursor:pointer;text-transform:none;letter-spacing:0;box-shadow:none}
+.libc{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.lib .lchip{display:inline-flex;align-items:center;background:var(--cd);border:1px solid rgba(245,158,11,.4);border-radius:99px;overflow:hidden}
+.lib .lchip button{background:none;border:0;box-shadow:none;min-height:0;width:auto;height:auto;margin:0;color:var(--tx);font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;text-transform:none;letter-spacing:0;display:inline-flex;align-items:baseline;gap:5px;line-height:1.1}
+.lib .lchip .cl{padding:6px 3px 6px 11px}.lib .lchip .cl i{font-style:normal;color:#b45309;font-weight:800;font-size:.7rem}.lib .lchip .cx{padding:6px 10px 6px 4px;align-items:center;color:var(--mu);font-size:.95rem;line-height:1}
 .og{margin-top:8px}.og>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:8px 2px}.og>summary::-webkit-details-marker{display:none}.og>summary::before{content:"\25B8";color:var(--mu);font-size:.8rem;transition:transform .15s}.og[open]>summary::before{transform:rotate(90deg)}.og>summary .gs{margin-left:auto;font-weight:800;font-size:.85rem}
 .og .tb td .x{margin-left:3px;width:30px;height:30px}.og .tb th.n:last-child,.og .tb td.n:last-child{white-space:nowrap}
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;border-radius:12px}
@@ -584,7 +592,7 @@ async function boot(){
     S=L;REV=lr;dirty=ld;norm();render();setStat('Offline: memakai salinan di perangkat ini')
   }else fail((res&&res.j&&res.j.error)||'Tidak bisa terhubung. Periksa internet.');
 }
-const APP_V='2.5.8',APP_D='17 Des 2026';
+const APP_V='2.5.9',APP_D='17 Des 2026';
 let tab='home',pre=0,msg='',per='bln';
 const act=o=>o.items.filter(i=>!i.c);
 // Titipan: qty = dititipkan, sold = terjual, ret = retur. Tagihan dihitung dari yang terjual. Data lama (tanpa sold) dianggap terjual semua. Sisa di outlet = titipan - terjual - retur.
@@ -659,7 +667,11 @@ function out(){
     const row=i=>{const st=AL[oi].get(i),ix=o.items.indexOf(i);return `<tr><td>${sd(i.date)}${one?'':'<small>'+esc(i.prod)+' · @ Rp '+rp(i.price)+'</small>'}</td><td class="n">${sq(i)}${note(i,st)}</td><td class="n">${rp(iv(i))}</td><td class="n"><button class="x" aria-label="Ubah titipan" data-a="edit" data-o="${oi}" data-i="${ix}">${ic('edit')}</button><button class="x" aria-label="Hapus titipan" data-a="del" data-o="${oi}" data-i="${ix}">${ic('trash')}</button></td></tr>`};
     return `<details class="og" data-k="${k}"${op?' open':''}><summary><span class="tag ${key==='b'?'w':'ok'}">${title}</span><span class="m">${list.length} entri</span><span class="gs">${key==='b'&&sis>0?'Sisa Rp '+rp(sis):'Rp '+rp(sub)}</span></summary>${one?`<div class="pcap">${esc(list[0].prod)} · @ Rp ${rp(list[0].price)}</div>`:''}<div class="tw"><table class="tb"><thead><tr><th>Tanggal</th><th class="n">Jml</th><th class="n">Subtotal</th><th class="n">Aksi</th></tr></thead><tbody>`+list.map(row).join('')+
     `</tbody><tfoot><tr><td colspan="2">Jumlah</td><td class="n">${rp(sub)}</td><td></td></tr></tfoot></table></div></details>`};
-  const lib=(oi,o,list)=>{if(!list.length)return '';return `<div class="lib"><span class="tag">Libur</span>`+list.map(i=>{const ix=o.items.indexOf(i);return `<span class="chip"><button data-a="edit" data-o="${oi}" data-i="${ix}" aria-label="Ubah libur ${sd(i.date)}">${sd(i.date)}</button><button class="cx" data-a="del" data-o="${oi}" data-i="${ix}" aria-label="Hapus libur ${sd(i.date)}">×</button></span>`}).join('')+`</div>`};
+  const lib=(oi,o,list,cur)=>{
+    if(!list.length&&!cur)return '';
+    const wd=d=>DY[pd(d).getDay()].slice(0,3);
+    return `<div class="lib"><div class="libh"><b>Libur</b><span class="m">${list.length?list.length+' hari · titipan tidak dibawa':'Belum ada hari libur'}</span>${cur?`<button class="lad" data-a="addlib" data-o="${oi}" aria-label="Tandai hari libur">+ Libur</button>`:''}</div>`+
+    (list.length?`<div class="libc">`+list.map(i=>{const ix=o.items.indexOf(i);return `<span class="lchip"><button class="cl" data-a="edit" data-o="${oi}" data-i="${ix}" aria-label="Ubah libur ${sd(i.date)}"><i>${wd(i.date)}</i>${sd(i.date)}</button><button class="cx" data-a="del" data-o="${oi}" data-i="${ix}" aria-label="Hapus libur ${sd(i.date)}">×</button></span>`}).join('')+`</div>`:'')+`</div>`};
   const AL=S.outlets.map((o,oi)=>alloc(oi));
   return `<h1>Outlet</h1><p class="sub">Daftar titipan per outlet, dikelompokkan per bulan dan status bayar</p><div class="acts"><button class="btn p" data-a="addo">${ic3('plus')}Tambah outlet</button></div>`+
   S.outlets.map((o,oi)=>{
@@ -670,9 +682,9 @@ function out(){
     const body=months.map(ym=>{
       const all=by[ym],LB=all.filter(i=>i.libur),L=all.filter(i=>!i.libur),bl=L.filter(i=>AL[oi].get(i)[0]!=='Lunas'&&AL[oi].get(i)[0]!=='Tdk terjual'),ln=L.filter(i=>!bl.includes(i));
       const tt=L.reduce((a,i)=>a+iv(i),0),sis=bl.reduce((a,i)=>a+(left.get(i)||0),0),mk=oi+'|'+ym+'|m',mop=mk in FOLD?FOLD[mk]:(ym===cur||sis>0);
-      const ms='Rp '+rp(tt)+(sis>0?' · sisa Rp '+rp(sis):' · lunas')+(LB.length?' · '+LB.length+' libur':'');
-      return `<details class="og om" data-k="${mk}"${mop?' open':''}><summary><b>${MN(ym)}</b><span class="gs">${ms}</span></summary>`+
-        (bl.length?grp(oi,o,ym,'b','Belum lunas',bl,left,true):'')+(ln.length?grp(oi,o,ym,'l','Lunas',ln,left,ym===cur&&!bl.length):'')+lib(oi,o,LB)+`</details>`}).join('');
+      const info=L.length+' entri'+(LB.length?' · '+LB.length+' libur':'');
+      return `<details class="og om" data-k="${mk}"${mop?' open':''}><summary><span class="mh"><b>${MN(ym)}</b><small>${info}</small></span><span class="gs">Rp ${rp(tt)}<small class="${sis>0?'sr':'sl'}">${sis>0?'sisa Rp '+rp(sis):'lunas'}</small></span></summary>`+
+        (bl.length?grp(oi,o,ym,'b','Belum lunas',bl,left,true):'')+(ln.length?grp(oi,o,ym,'l','Lunas',ln,left,ym===cur&&!bl.length):'')+lib(oi,o,LB,ym===cur)+`</details>`}).join('');
     const pd_=paid(oi),sl=tot(o)-pd_;
     return `<div class="c" style="margin-bottom:12px"><div class="ouh"><div class="who">${av(oi,o.name)}<div class="onm"><b>${esc(o.name)}</b><div class="m">${act(o).filter(i=>!i.libur).length} entri berjalan${act(o).some(i=>i.libur)?' · '+act(o).filter(i=>i.libur).length+' libur':''}</div></div></div><div class="oac"><button class="x" data-a="edito" data-o="${oi}" aria-label="Ubah nama outlet">${ic('edit')}</button><button class="x" data-a="delo" data-o="${oi}" aria-label="Hapus outlet">${ic('trash')}</button></div></div>
     ${o.items.length?`<div class="ous"><div><span>Titipan</span><b>${rp(tot(o))}</b></div><div><span>Dibayar</span><b class="gr">${rp(pd_)}</b></div><div><span>Sisa</span><b class="${sl>0?'rd':'ok'}">${sl<0?'−':''}${rp(Math.abs(sl))}</b></div></div>`:''}
@@ -1467,6 +1479,7 @@ document.addEventListener('click',async e=>{
   if(a==='togall'){const on=b.dataset.v==='1',st=new Set();document.querySelectorAll('.fold').forEach(x=>{if(on)st.add(x.dataset.k);x.classList.toggle('open',on);x.querySelector('.fh').setAttribute('aria-expanded',on)});foldSave(st);return}
   if(a.startsWith('ob-')){obAct(a);return}
   if(a==='add')openSheet(+b.dataset.o||0);
+  else if(a==='addlib'){openSheet(+b.dataset.o||0);$('#fl').checked=true;fPrev()}
   else if(a==='edit')openSheet(+b.dataset.o,+b.dataset.i);
   else if(a==='close')$('#sh').classList.remove('on');
   else if(a==='save'){const q=+$('#fq').value,p=+$('#fh').value,d=$('#fd').value,fe=t=>{$('#fe').textContent=t};
