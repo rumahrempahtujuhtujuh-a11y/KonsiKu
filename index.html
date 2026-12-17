@@ -181,13 +181,7 @@ nav:empty{display:none}
 .om{margin-top:14px}.omh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:6px 2px;border-bottom:2px solid var(--bd)}.omh b{font-size:.98rem}
 .og.om{margin-top:12px;border-top:2px solid var(--bd)}.og.om>summary b{font-size:.98rem}.og.om>summary .gs{font-weight:700;font-size:.8rem;text-align:right}.og.om .og{margin-left:6px}.pcap{font-size:.78rem;font-weight:700;color:var(--mu);padding:0 2px 6px}.tb td small{display:block;color:var(--mu);font-size:.7rem}.og.om>summary{align-items:flex-start}.mh{display:flex;flex-direction:column;gap:2px;min-width:0}.mh small{font-size:.74rem;font-weight:600;color:var(--mu)}
 .og.om>summary .gs{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:.95rem;font-weight:800;text-align:right}.og.om>summary .gs small{font-size:.74rem;font-weight:700}.gs .sr{color:#dc2626}.gs .sl{color:#15803d}
-.lib{margin:12px 2px 4px;padding:10px 12px;border-radius:14px;background:rgba(245,158,11,.10);border:1px solid rgba(245,158,11,.28)}
-.libh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.libh b{font-size:.84rem;color:#b45309}.libh .m{font-size:.74rem;flex:1;min-width:0}
-.libh .lad{background:#f59e0b;color:#fff;border:0;border-radius:99px;font:inherit;font-size:.74rem;font-weight:800;padding:5px 12px;min-height:0;width:auto;margin:0;cursor:pointer;text-transform:none;letter-spacing:0;box-shadow:none}
-.libc{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
-.lib .lchip{display:inline-flex;align-items:center;background:var(--cd);border:1px solid rgba(245,158,11,.4);border-radius:99px;overflow:hidden}
-.lib .lchip button{background:none;border:0;box-shadow:none;min-height:0;width:auto;height:auto;margin:0;color:var(--tx);font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;text-transform:none;letter-spacing:0;display:inline-flex;align-items:baseline;gap:5px;line-height:1.1}
-.lib .lchip .cl{padding:6px 3px 6px 11px}.lib .lchip .cl i{font-style:normal;color:#b45309;font-weight:800;font-size:.7rem}.lib .lchip .cx{padding:6px 10px 6px 4px;align-items:center;color:var(--mu);font-size:.95rem;line-height:1}
+.tb tr.lr td{background:rgba(245,158,11,.11)!important}.tb tr.lr td[colspan]{white-space:nowrap}.tb tr.lr .lm{display:inline;font-size:.74rem;color:var(--mu)}.tb tr.lr .tag{font-size:.7rem;padding:2px 10px}
 .og{margin-top:8px}.og>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:8px 2px}.og>summary::-webkit-details-marker{display:none}.og>summary::before{content:"\25B8";color:var(--mu);font-size:.8rem;transition:transform .15s}.og[open]>summary::before{transform:rotate(90deg)}.og>summary .gs{margin-left:auto;font-weight:800;font-size:.85rem}
 .og .tb td .x{margin-left:3px;width:30px;height:30px}.og .tb th.n:last-child,.og .tb td.n:last-child{white-space:nowrap}
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;border-radius:12px}
@@ -592,7 +586,7 @@ async function boot(){
     S=L;REV=lr;dirty=ld;norm();render();setStat('Offline: memakai salinan di perangkat ini')
   }else fail((res&&res.j&&res.j.error)||'Tidak bisa terhubung. Periksa internet.');
 }
-const APP_V='2.5.9',APP_D='17 Des 2026';
+const APP_V='2.5.10',APP_D='17 Des 2026';
 let tab='home',pre=0,msg='',per='bln';
 const act=o=>o.items.filter(i=>!i.c);
 // Titipan: qty = dititipkan, sold = terjual, ret = retur. Tagihan dihitung dari yang terjual. Data lama (tanpa sold) dianggap terjual semua. Sisa di outlet = titipan - terjual - retur.
@@ -662,16 +656,12 @@ function out(){
   const MN=ym=>ML[+ym.slice(5,7)-1]+' '+ym.slice(0,4);
   const grp=(oi,o,ym,key,title,list,left,open)=>{
     const sub=list.reduce((a,i)=>a+iv(i),0),sis=list.reduce((a,i)=>a+(left.get(i)||0),0),k=oi+'|'+ym+'|'+key,op=k in FOLD?FOLD[k]:open;
-    const one=list.every(i=>i.prod===list[0].prod&&i.price===list[0].price);
+    const nl=list.filter(i=>!i.libur),lk=list.length-nl.length,base=nl[0]||list[0];
+    const one=nl.every(i=>i.prod===base.prod&&i.price===base.price);
     const note=(i,st)=>{const a=[];if(i.ret)a.push('retur '+i.ret);if(st[0]==='Sebagian')a.push('<b style="color:#b45309">sebagian</b>');return a.length?'<small>'+a.join(' · ')+'</small>':''};
-    const row=i=>{const st=AL[oi].get(i),ix=o.items.indexOf(i);return `<tr><td>${sd(i.date)}${one?'':'<small>'+esc(i.prod)+' · @ Rp '+rp(i.price)+'</small>'}</td><td class="n">${sq(i)}${note(i,st)}</td><td class="n">${rp(iv(i))}</td><td class="n"><button class="x" aria-label="Ubah titipan" data-a="edit" data-o="${oi}" data-i="${ix}">${ic('edit')}</button><button class="x" aria-label="Hapus titipan" data-a="del" data-o="${oi}" data-i="${ix}">${ic('trash')}</button></td></tr>`};
-    return `<details class="og" data-k="${k}"${op?' open':''}><summary><span class="tag ${key==='b'?'w':'ok'}">${title}</span><span class="m">${list.length} entri</span><span class="gs">${key==='b'&&sis>0?'Sisa Rp '+rp(sis):'Rp '+rp(sub)}</span></summary>${one?`<div class="pcap">${esc(list[0].prod)} · @ Rp ${rp(list[0].price)}</div>`:''}<div class="tw"><table class="tb"><thead><tr><th>Tanggal</th><th class="n">Jml</th><th class="n">Subtotal</th><th class="n">Aksi</th></tr></thead><tbody>`+list.map(row).join('')+
+    const row=i=>{const st=AL[oi].get(i),ix=o.items.indexOf(i);if(i.libur)return `<tr class="lr"><td>${sd(i.date)}</td><td colspan="2"><span class="tag w">Libur</span> <small class="lm">tidak dibawa</small></td><td class="n"><button class="x" aria-label="Ubah libur" data-a="edit" data-o="${oi}" data-i="${ix}">${ic('edit')}</button><button class="x" aria-label="Hapus libur" data-a="del" data-o="${oi}" data-i="${ix}">${ic('trash')}</button></td></tr>`;return `<tr><td>${sd(i.date)}${one?'':'<small>'+esc(i.prod)+' · @ Rp '+rp(i.price)+'</small>'}</td><td class="n">${sq(i)}${note(i,st)}</td><td class="n">${rp(iv(i))}</td><td class="n"><button class="x" aria-label="Ubah titipan" data-a="edit" data-o="${oi}" data-i="${ix}">${ic('edit')}</button><button class="x" aria-label="Hapus titipan" data-a="del" data-o="${oi}" data-i="${ix}">${ic('trash')}</button></td></tr>`};
+    return `<details class="og" data-k="${k}"${op?' open':''}><summary><span class="tag ${key==='b'?'w':'ok'}">${title}</span><span class="m">${nl.length?nl.length+' entri':lk+' hari'}${nl.length&&lk?' · '+lk+' libur':''}</span><span class="gs">${key==='b'&&sis>0?'Sisa Rp '+rp(sis):'Rp '+rp(sub)}</span></summary>${one&&nl.length?`<div class="pcap">${esc(base.prod)} · @ Rp ${rp(base.price)}</div>`:''}<div class="tw"><table class="tb"><thead><tr><th>Tanggal</th><th class="n">Jml</th><th class="n">Subtotal</th><th class="n">Aksi</th></tr></thead><tbody>`+list.map(row).join('')+
     `</tbody><tfoot><tr><td colspan="2">Jumlah</td><td class="n">${rp(sub)}</td><td></td></tr></tfoot></table></div></details>`};
-  const lib=(oi,o,list,cur)=>{
-    if(!list.length&&!cur)return '';
-    const wd=d=>DY[pd(d).getDay()].slice(0,3);
-    return `<div class="lib"><div class="libh"><b>Libur</b><span class="m">${list.length?list.length+' hari · titipan tidak dibawa':'Belum ada hari libur'}</span>${cur?`<button class="lad" data-a="addlib" data-o="${oi}" aria-label="Tandai hari libur">+ Libur</button>`:''}</div>`+
-    (list.length?`<div class="libc">`+list.map(i=>{const ix=o.items.indexOf(i);return `<span class="lchip"><button class="cl" data-a="edit" data-o="${oi}" data-i="${ix}" aria-label="Ubah libur ${sd(i.date)}"><i>${wd(i.date)}</i>${sd(i.date)}</button><button class="cx" data-a="del" data-o="${oi}" data-i="${ix}" aria-label="Hapus libur ${sd(i.date)}">×</button></span>`}).join('')+`</div>`:'')+`</div>`};
   const AL=S.outlets.map((o,oi)=>alloc(oi));
   return `<h1>Outlet</h1><p class="sub">Daftar titipan per outlet, dikelompokkan per bulan dan status bayar</p><div class="acts"><button class="btn p" data-a="addo">${ic3('plus')}Tambah outlet</button></div>`+
   S.outlets.map((o,oi)=>{
@@ -680,15 +670,16 @@ function out(){
     const months=Object.keys(by).sort().reverse();
     const cur=months[0];
     const body=months.map(ym=>{
-      const all=by[ym],LB=all.filter(i=>i.libur),L=all.filter(i=>!i.libur),bl=L.filter(i=>AL[oi].get(i)[0]!=='Lunas'&&AL[oi].get(i)[0]!=='Tdk terjual'),ln=L.filter(i=>!bl.includes(i));
+      const all=by[ym],LB=all.filter(i=>i.libur),L=all.filter(i=>!i.libur).sort((a,b)=>a.date.localeCompare(b.date)),bl=L.filter(i=>AL[oi].get(i)[0]!=='Lunas'&&AL[oi].get(i)[0]!=='Tdk terjual'),ln=L.filter(i=>!bl.includes(i));
+      const onlyL=!L.length;LB.forEach(x=>{if(onlyL)return;let pv=null;L.forEach(y=>{if(y.date<x.date)pv=y});const ref=pv||L[0];(bl.includes(ref)?bl:ln).push(x)});bl.sort((a,b)=>a.date.localeCompare(b.date));ln.sort((a,b)=>a.date.localeCompare(b.date));
       const tt=L.reduce((a,i)=>a+iv(i),0),sis=bl.reduce((a,i)=>a+(left.get(i)||0),0),mk=oi+'|'+ym+'|m',mop=mk in FOLD?FOLD[mk]:(ym===cur||sis>0);
       const info=L.length+' entri'+(LB.length?' · '+LB.length+' libur':'');
       return `<details class="og om" data-k="${mk}"${mop?' open':''}><summary><span class="mh"><b>${MN(ym)}</b><small>${info}</small></span><span class="gs">Rp ${rp(tt)}<small class="${sis>0?'sr':'sl'}">${sis>0?'sisa Rp '+rp(sis):'lunas'}</small></span></summary>`+
-        (bl.length?grp(oi,o,ym,'b','Belum lunas',bl,left,true):'')+(ln.length?grp(oi,o,ym,'l','Lunas',ln,left,ym===cur&&!bl.length):'')+lib(oi,o,LB,ym===cur)+`</details>`}).join('');
+        (bl.length?grp(oi,o,ym,'b','Belum lunas',bl,left,true):'')+(ln.length?grp(oi,o,ym,'l','Lunas',ln,left,ym===cur&&!bl.length):'')+(onlyL?grp(oi,o,ym,'l','Libur',LB,left,ym===cur):'')+`</details>`}).join('');
     const pd_=paid(oi),sl=tot(o)-pd_;
     return `<div class="c" style="margin-bottom:12px"><div class="ouh"><div class="who">${av(oi,o.name)}<div class="onm"><b>${esc(o.name)}</b><div class="m">${act(o).filter(i=>!i.libur).length} entri berjalan${act(o).some(i=>i.libur)?' · '+act(o).filter(i=>i.libur).length+' libur':''}</div></div></div><div class="oac"><button class="x" data-a="edito" data-o="${oi}" aria-label="Ubah nama outlet">${ic('edit')}</button><button class="x" data-a="delo" data-o="${oi}" aria-label="Hapus outlet">${ic('trash')}</button></div></div>
     ${o.items.length?`<div class="ous"><div><span>Titipan</span><b>${rp(tot(o))}</b></div><div><span>Dibayar</span><b class="gr">${rp(pd_)}</b></div><div><span>Sisa</span><b class="${sl>0?'rd':'ok'}">${sl<0?'−':''}${rp(Math.abs(sl))}</b></div></div>`:''}
-    <div class="ouf"><label class="btn s" for="olg${oi}" style="margin:0;text-transform:none;letter-spacing:0">${ic3('doc')}${o.logo?'Ganti':'Logo mitra'}</label><input type="file" id="olg${oi}" data-olg="${oi}" accept="image/*" style="display:none">${o.logo?`<button class="btn s" data-a="rmologo" data-o="${oi}" aria-label="Hapus logo mitra">Hapus</button>`:''}<button class="btn s" data-a="add" data-o="${oi}">${ic3('plus')}Tambah titipan</button></div>`+(body||'<span class="d">Belum ada titipan.</span>')+`</div>`}).join('');
+    <div class="ouf"><label class="btn s" for="olg${oi}" style="margin:0;text-transform:none;letter-spacing:0">${ic3('doc')}${o.logo?'Ganti':'Logo mitra'}</label><input type="file" id="olg${oi}" data-olg="${oi}" accept="image/*" style="display:none">${o.logo?`<button class="btn s" data-a="rmologo" data-o="${oi}" aria-label="Hapus logo mitra">Hapus</button>`:''}<button class="btn s" data-a="add" data-o="${oi}">${ic3('plus')}Tambah titipan</button><button class="btn s" data-a="addlib" data-o="${oi}">Tandai libur</button></div>`+(body||'<span class="d">Belum ada titipan.</span>')+`</div>`}).join('');
 }
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('og'))FOLD[d.dataset.k]=d.open},true);
 // Daftar teks untuk WhatsApp: tiap titipan 2 baris (tanggal + jumlah rupiah, lalu titip/retur/laku). Tanpa blok monospasi karena kolom rata mudah terpotong di HP berukuran huruf besar.
