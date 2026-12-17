@@ -146,6 +146,11 @@ Tampilan mengikuti **lebar layar** (viewport), bukan jenis perangkat:
 - **Perapian**: Biaya (Per kategori dan Riwayat berbentuk tabel), kepala kartu Outlet (nama, tombol, tiga angka Titipan/Dibayar/Sisa), rincian Laporan (4 kolom, angka lebih lega), kolom tanggal tidak terpotong.
 
 ## Versi
+Penomoran versi disederhanakan menjadi **dua angka** (mayor.minor). Perbaikan kecil atau fitur baru cukup menaikkan angka kedua: 1.1, 1.2, dan seterusnya; angka pertama naik bila ada perubahan besar. Nomor versi hanya ada di tiga tempat: `APP_V` di `index.html` (tampil di bagian bawah menu Lainnya), nama cache `V` di `sw.js`, dan daftar ini. Jangan ubah `APP_SALT` atau `konsiku-v1` di `api/data.js`: itu bukan nomor versi, melainkan bagian dari pengacakan PIN, dan mengubahnya membuat PIN lama tidak bisa masuk.
+
+- **1.0** (17 Des 2026): penomoran dimulai ulang dari 1.0 (sebelumnya 2.5.11), isi aplikasi sama dengan 2.5.11: status **Libur** yang tampil berurutan tanggal di tabel Outlet, tombol *Tandai libur*, menu Outlet dan Inventori dirapikan, serta *Rekap pemakaian bahan* per bahan (keseluruhan atau per bulan). Angka versi di judul bagian lain README (v1.7, v2.x, dan sebagainya) mengacu pada penomoran lama.
+
+### Riwayat penomoran lama (sebelum 1.0)
 - **2.5.11** (17 Des 2026): menu Inventori dirapikan. Ada *Rekap pemakaian bahan* per bahan (jumlah terpakai, nilai Rp, persen, berapa kali pakai, tanggal terakhir) dengan pilihan Keseluruhan atau per bulan; ikut tersalin di *Salin rekap bahan*. Nilai stok, Perhitungan persediaan, dan Riwayat transaksi dilipat di bagian *Rincian lain*.
 - **2.5.10** (17 Des 2026): hari Libur kini ditampilkan langsung di dalam tabel, berurutan tanggal bersama entri lain (baris amber berlabel *Libur*), bukan blok terpisah. Tombol *Tandai libur* ada di kartu outlet. Jumlah entri tidak menghitung libur.
 - **2.5.9** (17 Des 2026): tampilan Libur dirapikan. Tiap bulan punya kotak Libur berwarna amber berisi chip kecil (hari + tanggal, contoh *Rab 9 Des*); ketuk chip untuk mengubah, × untuk menghapus (dengan konfirmasi). Tombol *+ Libur* di bulan terbaru langsung membuka form dengan Libur tercentang. Kepala bulan dibuat dua baris: nama bulan dengan jumlah entri dan libur di kiri, total dengan status sisa atau lunas di kanan.
