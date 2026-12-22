@@ -380,6 +380,7 @@ nav:empty{display:none}
 #toast.top{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translate(-50%,-16px)}#toast.top.on{transform:translate(-50%,0)}
 #toast .ti{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.78rem;font-weight:800;color:#fff}
 #toast.ok .ti{background:#16a34a}#toast.err .ti{background:#dc2626}#toast.warn .ti{background:#f59e0b}
+.hg .c.tap{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}.hg .c.tap:active{transform:scale(.97)}.hg .c .chev{position:absolute;right:12px;top:10px;color:var(--mu);font-size:1.25rem;font-weight:800;line-height:1}.hero.hh[data-a]:active{transform:scale(.99)}
 .bk{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--inp);font-size:.84rem;line-height:1.55}.bk .m{font-weight:600}
 .pvp{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--inp);font-size:.9rem}.pvp span{color:var(--mu)}.pvp b{font-weight:800}
 .pva{font-size:1.7rem;font-weight:800;color:var(--gr);margin:10px 0 2px}
@@ -614,7 +615,7 @@ async function boot(){
     S=L;REV=lr;dirty=ld;norm();render();setStat('Offline: memakai salinan di perangkat ini')
   }else fail((res&&res.j&&res.j.error)||'Tidak bisa terhubung. Periksa internet.');
 }
-const APP_V='1.5',APP_D='22 Des 2026';
+const APP_V='1.6',APP_D='22 Des 2026';
 let tab='home',pre=0,msg='',per='bln',rk='all';
 const act=o=>o.items.filter(i=>!i.c);
 // Titipan: qty = dititipkan, sold = laku, ret = retur (tidak laku). Tagihan dihitung dari yang laku. Data lama (tanpa sold) dianggap laku semua. Masih di outlet = titipan - laku - retur.
@@ -660,20 +661,20 @@ function home(){
   const UNI=UL.map(x=>x.i),ULsum=UL.reduce((s,x)=>s+x.left,0);
   const recBody=UL.length?S.outlets.map((o,oi)=>{const L=UL.filter(x=>x.oi===oi);if(!L.length)return '';return `<div class="ug"><div class="ugh"><span>Outlet ${esc(o.name)}</span><small>${L.length} titipan · Rp ${rp(L.reduce((s,x)=>s+x.left,0))}</small></div>${L.map(x=>{const part=x.left<x.full;return `<div class="ur"><div class="uw"><b>${fd(x.i.date)}</b><span class="m">${sq(x.i)} ${esc(x.i.prod)} · Rp ${rp(x.i.price)}</span></div><div class="ua"><b>Rp ${rp(x.left)}</b><span class="tag ${part?'w':''}">${part?'Sebagian':'Belum lunas'}</span></div><button class="x" data-a="edit" data-o="${x.oi}" data-i="${x.ix}" aria-label="Ubah titipan">${ic('edit')}</button></div>`}).join('')}</div>`}).join(''):'<div class="m" style="padding:2px 0 4px">Semua titipan sudah lunas.</div>';
   const TN={box:'amber',trend:'leaf',store:'teal',list:'rose',cal:'sky',doc:'leaf',cash:'flame'};
-  const card=(n,l,v,d,g)=>`<div class="c k-${TN[n]||'leaf'}"><div class="l">${ic(n)}${l}</div><div class="v ${g===2?'r':g?'g':''}">${v}</div><div class="d">${d}</div></div>`;
+  const card=(n,l,v,d,g,k)=>`<div class="c k-${TN[n]||'leaf'}${k?' tap':''}"${k?` data-a="hdet" data-k="${k}" role="button" tabindex="0" aria-label="Lihat rincian ${l}"`:''}>${k?'<span class="chev">›</span>':''}<div class="l">${ic(n)}${l}</div><div class="v ${g===2?'r':g?'g':''}">${v}</div><div class="d">${d}</div></div>`;
   return `<h1>Selamat ${hi}</h1><p class="sub">${DY[now.getDay()]}, ${now.getDate()} ${ML[now.getMonth()]} ${now.getFullYear()}</p>
     ${bukuBan()}
     ${S.backupAt?'':`<div class="ban">${ic('shield')}<div><p><b>Waktunya mencadangkan data.</b> Belum pernah dicadangkan. Salin cadangan lalu simpan ke WhatsApp pribadi atau catatan.</p><div class="r"><button class="btn p s" data-a="backup">Cadangkan sekarang</button><a data-a="later">Nanti</a></div></div></div>`}
   ${msg?`<div class="ban" style="background:var(--pri2);color:var(--pri)"><b>${msg}</b></div>`:''}
-  <div class="hero hh"><small>${ic('receipt')}Tagihan berjalan dari titipan belum lunas</small><div class="hv">Rp ${rp(OW)}</div><div class="hd2"><span>${UNI.length} titipan</span><span>${UNI.reduce((x,i)=>x+sq(i),0)} porsi</span><span>${UN} outlet</span></div></div>
+  <div class="hero hh" data-a="hdet" data-k="owe" role="button" tabindex="0" style="cursor:pointer" aria-label="Lihat rincian tagihan berjalan"><small>${ic('receipt')}Tagihan berjalan dari titipan belum lunas</small><div class="hv">Rp ${rp(OW)}</div><div class="hd2"><span>${UNI.length} titipan</span><span>${UNI.reduce((x,i)=>x+sq(i),0)} porsi</span><span>${UN} outlet</span></div></div>
   <div class="qh"><button class="q1" data-a="add"><span class="qi">${ic3('plus')}</span><span class="qt"><b>Titipan</b><small>Catat baru</small></span></button><button class="q2" data-a="addpay"><span class="qi">${ic3('wallet')}</span><span class="qt"><b>Bayar</b><small>Terima uang</small></span></button><button class="q3" data-a="bin"><span class="qi">${ic3('cart')}</span><span class="qt"><b>Belanja</b><small>Beli bahan</small></span></button><button class="q4" data-a="copyrep"><span class="qi">${ic3('copy')}</span><span class="qt"><b>Tagihan</b><small>Salin ke WA</small></span></button></div>
   <div class="acts" style="margin:0 0 12px"><button class="btn" data-a="imgrep">${ic3('doc')}Tagihan sebagai foto</button></div>
   <div class="grid hg">
-  ${card('box','Hari ini',tdI.reduce((s,i)=>s+sq(i),0)+' porsi','Rp '+rp(tdI.reduce((s,i)=>s+iv(i),0)))}
-  ${card('trend','Rata-rata/hari','Rp '+rp(days?t/days:0),'bulan '+ML[now.getMonth()])}
-  ${card('store','Outlet aktif',S.outlets.length,S.outlets.map(o=>short(o.name)).join(', ')||'-')}
-  ${card('list','Tertinggi',mx?sq(mx)+' porsi':'-',mx?fd(mx.date):'belum ada data')}
-   ${card('cal','Titipan '+ML[now.getMonth()],'Rp '+rp(t),por+' porsi · '+days+' hari')}${card('doc','Sudah diterima','Rp '+rp(PD),'periode berjalan',1)}
+  ${card('box','Hari ini',tdI.reduce((s,i)=>s+sq(i),0)+' porsi','Rp '+rp(tdI.reduce((s,i)=>s+iv(i),0)),0,'today')}
+  ${card('trend','Rata-rata/hari','Rp '+rp(days?t/days:0),'bulan '+ML[now.getMonth()],0,'avg')}
+  ${card('store','Outlet aktif',S.outlets.length,S.outlets.map(o=>short(o.name)).join(', ')||'-',0,'out')}
+  ${card('list','Tertinggi',mx?sq(mx)+' porsi':'-',mx?fd(mx.date):'belum ada data',0,mx?'top':'')}
+   ${card('cal','Titipan '+ML[now.getMonth()],'Rp '+rp(t),por+' porsi · '+days+' hari',0,'month')}${card('doc','Sudah diterima','Rp '+rp(PD),'periode berjalan',1,'paid')}
   </div>
   <div class="grp"><span>Rincian</span><span class="gt"><a data-a="togall" data-v="1">Buka semua</a><a data-a="togall" data-v="0">Tutup semua</a></span></div>
   ${fold('rec','Titipan terbaru',UL.length?UL.length+' belum lunas · Rp '+rp(ULsum):'Semua sudah lunas',recBody)}
@@ -1316,6 +1317,37 @@ function payPv(id){
   $('#sh2b').innerHTML=`<h2>Pratinjau pembayaran</h2><div class="pvh"><div class="who">${av(c.oi,o.name)}<div><b>${esc(o.name)}</b><div class="m">${fd(p.date)}</div></div></div></div><div class="pva">+Rp ${rp(p.amt)}</div><div class="d" style="margin:8px 0 6px">${c.L.length?'Titipan yang dibayar:':'Pembayaran ini belum terhubung ke titipan.'}</div>${c.L.length?`<div class="tw"><table class="tb byt"><thead><tr><th>Tgl</th><th>Titipan</th><th class="n">Subtotal</th><th class="n">Dibayar / sisa</th></tr></thead><tbody>${c.L.map(l=>`<tr><td>${sd(l.i.date)}</td><td>${esc(l.i.prod)}<small>${fq(sq(l.i))} porsi</small></td><td class="n">${rp(l.full)}</td><td class="n"><span class="gr">${rp(l.u)}</span><small class="${l.rest>0?'rd':''}">${l.rest>0?'sisa '+rp(l.rest):(l.bf>0?'pelunasan':'lunas')}</small></td></tr>`).join('')}${c.lebih>0?`<tr><td colspan="3">Kelebihan bayar</td><td class="n">${rp(c.lebih)}</td></tr>`:''}</tbody><tfoot><tr><td colspan="3">Total dibayar</td><td class="n">${rp(p.amt)}</td></tr></tfoot></table></div>`:''}<div class="pvp"><span>Payment by :</span><b>${esc(m)}${p.ket?' - '+esc(p.ket):''}</b></div><div class="acts" style="margin:12px 0 0;flex-wrap:wrap"><button class="btn s" data-a="pvc" data-id="${p.id}">${ic3('copy')}Salin</button><button class="btn s" data-a="imgc" data-id="${p.id}">${ic3('doc')}Foto</button><button class="btn s" data-a="pedit" data-id="${p.id}">Ubah</button><button class="btn s" data-a="s2close">Tutup</button></div>`;
   $('#sh2').classList.add('on');
 }
+// ===== Kartu Beranda yang bisa diketuk: rincian data di baliknya =====
+let HDB='';
+const hdRows=pred=>{const R=[];S.outlets.forEach((o,oi)=>o.items.forEach((i,ix)=>{if(pred(i))R.push({i,oi,ix})}));return R};
+function hdShow(h){$('#sh2b').innerHTML=h;$('#sh2').classList.add('on')}
+const hdAct=(back,extra)=>`<div class="acts" style="margin:14px 0 0;flex-wrap:wrap">${back?`<button class="btn s" data-a="${back}">‹ Kembali</button>`:''}${extra||''}<button class="btn s" data-a="s2close">Tutup</button></div>`;
+// Daftar titipan pada satu tanggal (semua outlet)
+function hdDay(date,title,back){
+  const R=hdRows(i=>i.date===date),AL=S.outlets.map((o,oi)=>alloc(oi)),N=R.filter(r=>!r.i.libur),por=N.reduce((a,r)=>a+sq(r.i),0),tt=N.reduce((a,r)=>a+iv(r.i),0);
+  const body=R.length?`<div class="tw"><table class="tb byt"><thead><tr><th>Outlet</th><th>Produk</th><th class="n">Laku</th><th class="n">Subtotal</th><th></th></tr></thead><tbody>${R.map(({i,oi,ix})=>{const st=(AL[oi].get(i)||[''])[0],ac=`<td class="ac"><button class="x" data-a="hedit" data-o="${oi}" data-i="${ix}" aria-label="Ubah titipan">${ic('edit')}</button></td>`;
+    return i.libur?`<tr class="lr"><td>${esc(short(S.outlets[oi].name))}</td><td colspan="3"><span class="tag w">Libur</span> <small class="lm">tidak dibawa</small></td>${ac}</tr>`:`<tr><td>${esc(short(S.outlets[oi].name))}<small>${esc(st)}</small></td><td>${esc(i.prod)}<small>@ Rp ${rp(i.price)}${i.ret?' · retur '+fq(i.ret):''}</small></td><td class="n">${fq(sq(i))}<small>titip ${fq(i.qty)}</small></td><td class="n">${rp(iv(i))}</td>${ac}</tr>`}).join('')}</tbody><tfoot><tr><td colspan="2">Total</td><td class="n">${fq(por)}</td><td class="n">${rp(tt)}</td><td></td></tr></tfoot></table></div>`:'<span class="d">Belum ada titipan pada tanggal ini.</span>';
+  hdShow(`<h2>${esc(title)}</h2><div class="pdh"><span>${fd(date)}</span><b>${fq(por)} porsi · Rp ${rp(tt)}</b></div>${body}${hdAct(back,date===iso(new Date())?'<button class="btn p s" data-a="add" data-o="0">Tambah titipan</button>':'')}`);
+}
+// Rincian bulan berjalan: per outlet dan per hari (kind 'month' atau 'avg')
+function hdMon(kind){
+  HDB=kind;const ym=iso(new Date()).slice(0,7),R=hdRows(i=>i.date.startsWith(ym)&&!i.libur),D={},O={};
+  R.forEach(({i,oi})=>{const d=D[i.date]=D[i.date]||{p:0,v:0};d.p+=sq(i);d.v+=iv(i);const o=O[oi]=O[oi]||{p:0,v:0,n:0};o.p+=sq(i);o.v+=iv(i);o.n++});
+  const ds=Object.keys(D).sort().reverse(),T=ds.reduce((a,d)=>a+D[d].v,0),P=ds.reduce((a,d)=>a+D[d].p,0),avg=ds.length?T/ds.length:0,mn=ML[+ym.slice(5,7)-1]+' '+ym.slice(0,4);
+  const head=kind==='avg'?`<div class="pdh"><span>Rata-rata per hari · ${mn}</span><b>Rp ${rp(Math.round(avg))}</b></div><p class="m" style="margin:0 0 8px">Rp ${rp(T)} ÷ ${ds.length} hari. Hari yang dihitung hanya hari yang ada titipan (hari libur tidak dihitung).</p>`:`<div class="pdh"><span>${fq(P)} porsi · ${ds.length} hari</span><b>Rp ${rp(T)}</b></div>`;
+  const tOut=kind==='month'&&Object.keys(O).length?`<div class="tw" style="margin-bottom:10px"><table class="tb byt"><thead><tr><th>Outlet</th><th class="n">Porsi</th><th class="n">Rp</th></tr></thead><tbody>${Object.keys(O).map(k=>`<tr><td>${esc(short(S.outlets[k].name))}<small>${O[k].n} titipan</small></td><td class="n">${fq(O[k].p)}</td><td class="n">${rp(O[k].v)}</td></tr>`).join('')}</tbody></table></div>`:'';
+  const tDay=ds.length?`<div class="tw"><table class="tb byt"><thead><tr><th style="width:56%">Tanggal</th><th class="n" style="width:16%">Porsi</th><th class="n">Rp</th></tr></thead><tbody>${ds.map(d=>`<tr data-a="hday" data-d="${d}" style="cursor:pointer"><td>${fd(d)}${kind==='avg'?`<small>${D[d].v>=avg?'di atas rata-rata':'di bawah rata-rata'}</small>`:''}</td><td class="n">${fq(D[d].p)}</td><td class="n ${kind==='avg'&&D[d].v>=avg?'gr':''}">${rp(D[d].v)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td class="n">${fq(P)}</td><td class="n">${rp(T)}</td></tr></tfoot></table></div><p class="m" style="margin:8px 0 0">Ketuk satu tanggal untuk melihat titipannya.</p>`:'<span class="d">Belum ada titipan bulan ini.</span>';
+  hdShow(`<h2>${kind==='avg'?'Rata-rata per hari':'Titipan '+ML[+ym.slice(5,7)-1]}</h2>${head}${tOut}${tDay}${hdAct('')}`);
+}
+function hdDet(k){
+  const td=iso(new Date());
+  if(k==='today')hdDay(td,'Titipan hari ini','');
+  else if(k==='avg'||k==='month')hdMon(k);
+  else if(k==='top'){const m=hdRows(i=>!i.libur).reduce((a,r)=>!a||sq(r.i)>sq(a.i)?r:a,null);if(m){HDB='';hdDay(m.i.date,'Titipan tertinggi','')}}
+  else if(k==='paid')payDet('all','d');
+  else if(k==='owe')payDet('all','s');
+  else if(k==='out'){tab='out';$('#sh2').classList.remove('on');render();window.scrollTo(0,0)}
+}
 function rekHtml(){const R=[...(S.rek||[])].reverse().slice(0,20);return `<div class="sec">Tagihan yang sudah ditutup</div><div class="c">${R.length?`<div class="tw"><table class="tb byt by3"><thead><tr><th class="n">Total</th><th class="n">Dibayar</th><th class="n">Sisa</th></tr></thead>${R.map(r=>{const o=S.outlets[r.o]||{name:'?'};return `<tbody class="byg"><tr class="bynm"><td colspan="3"><b>Outlet ${esc(short(o.name))}</b><small class="bymt">${fd(r.from)} s/d ${fd(r.to)} · ${r.por} porsi${r.y?' · tutup buku '+r.y:''}</small></td></tr><tr class="bynu"><td class="n">${rp(r.total)}</td><td class="n gr">${rp(r.paid)}</td><td class="n ${r.sisa>0?'rd':'ok'}">${r.sisa>0?rp(r.sisa):'<span class="z0">0</span>'}</td></tr><tr class="byar"><td colspan="3"><div class="bybt" style="margin-top:0"><button class="btn s" data-a="copyrek" data-id="${r.id}">Salin</button><button class="btn s" data-a="imgrek" data-id="${r.id}">Foto</button><button class="btn s" data-a="reopen" data-id="${r.id}">Buka lagi</button></div></td></tr></tbody>`}).join('')}</table></div>`:'<span class="d">Belum ada tagihan yang ditutup.</span>'}</div>`}
 function rtext(r){const o=S.outlets[r.o]||{name:'?',items:[]},it=o.items.filter(i=>i.c===r.id).sort((a,b)=>a.date.localeCompare(b.date));let t='Bismillah,  list titipan '+(S.nama||'KonsiKu')+' :\n\nOutlet '+o.name+'\n';it.forEach((i,n)=>{t+=`${n+1}. ${fd(i.date)} - ${sq(i)} ${i.prod} Rp. ${rp(iv(i))}\n`});t+=`\n*Total ${short(o.name)} : Rp.${rp(r.total)},-*\nSudah dibayar : Rp.${rp(r.paid)},-\n*Sisa ${short(o.name)} : Rp.${rp(r.sisa)},-*\n`;return t+payInfo()}
 // ===== Tutup buku tahunan =====
@@ -1629,6 +1661,7 @@ function openSheet(oi,ix){
   $('#fd').value=it?it.date:iso(new Date());$('#fq').value=it?it.qty:'';$('#fs').value=it?sq(it):'';$('#fr').value=it?(it.ret||''):'';FS.s=!!it&&it.sold!=null;$('#fl').checked=!!(it&&it.libur);$('#fp').value=it&&!it.libur?it.prod:LASTP.p;$('#fh').value=it&&!it.libur?it.price:LASTP.h;if(it&&it.libur){$('#fq').value='';$('#fs').value='';$('#fr').value=''}fPrev();
   $('#fe').textContent='';$('#prl').innerHTML=(S.produk||[]).map(p=>`<option value="${esc(p.nama)}">`).join('');$('#sh').classList.add('on');
 }
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[role=button][data-a]')){e.preventDefault();e.target.click()}});
 document.addEventListener('change',e=>{if(e.target.id==='fl')fPrev();if(e.target.id==='by1'){BY=e.target.value;render()}});
 document.addEventListener('input',e=>{const pr=e.target.closest&&e.target.closest('.pkr');if(pr&&PKD){const r=PKD[+pr.dataset.r];if(r){if(e.target.classList.contains('pn'))r.n=e.target.value;else if(e.target.classList.contains('ph'))r.h=e.target.value;e.target.classList.remove('bad');$('#pke').textContent=''}return}if(/^f[qsrh]$/.test(e.target.id)){if(e.target.id==='fs')FS.s=true;if((e.target.id==='fq'||e.target.id==='fr')&&!FS.s)$('#fs').value=Math.max(0,(+$('#fq').value||0)-(+$('#fr').value||0))||'';fPrev()}if(e.target.id==='fp'&&!ED&&S){const q=e.target.value.trim().toLowerCase(),p=(S.produk||[]).find(x=>x.nama.toLowerCase()===q&&x.harga>0);if(p)$('#fh').value=p.harga}});
 document.addEventListener('click',async e=>{
@@ -1692,6 +1725,10 @@ document.addEventListener('click',async e=>{
   else if(a==='copyb'){msg=(await cp(btext()))?'Rekap tersalin':'Gagal menyalin';render()}
   else if(a==='per'){per=b.dataset.p;render()}
   else if(a==='rk'){rk=b.dataset.p;render()}
+  else if(a==='hdet')hdDet(b.dataset.k)
+  else if(a==='hday')hdDay(b.dataset.d,'Titipan tanggal '+fd(b.dataset.d),'hmon')
+  else if(a==='hmon')hdMon(HDB||'month')
+  else if(a==='hedit'){$('#sh2').classList.remove('on');openSheet(+b.dataset.o,+b.dataset.i)}
   else if(a==='bkarsip'){const y=b.dataset.y;try{dlJson(arsipTahun(y),`konsiku-arsip-${y}-${nmFile()}.json`);msg='Arsip tahun '+y+' disimpan (cek folder Unduhan)'}catch(x){msg='Gagal menyimpan arsip'}render()}
   else if(a==='bktutup')closeYear(b.dataset.y)
   else if(a==='bkbuka')reopenYear(b.dataset.y)
