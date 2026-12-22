@@ -37,13 +37,13 @@ Satu file tampilan (`index.html`) dan satu fungsi server (`api/data.js`), tanpa 
 - Data awal ada di `api/_seed.js`: hanya satu outlet contoh bernama "Contoh" tanpa titipan (ganti namanya lewat tombol pensil di menu Outlet). Berkas ini tidak dilayani ke publik dan hanya dipakai bila server masih kosong.
 - Cadangan manual lewat **Lainnya > Salin cadangan** tetap tersedia.
 
-## Titipan: terjual dan retur (v1.9.2)
-- Form titipan punya kolom *Jumlah titipan*, *Terjual*, dan *Retur*. Sisa di outlet = titipan - terjual - retur, dihitung otomatis.
-- **Tagihan dihitung dari jumlah terjual**, bukan jumlah titipan. Retur tidak ditagih. Terjual terisi otomatis sama dengan titipan dikurangi retur sampai Anda mengubahnya; ubah titipan lewat tombol pensil saat laporan penjualan masuk.
-- Titipan lama (tanpa data terjual) dianggap terjual semua, sehingga tagihan lama tidak berubah.
+## Titipan: laku dan retur (v1.9.2)
+- Form titipan punya kolom *Jumlah titipan*, *Laku*, dan *Retur (tidak laku)*. Yang masih di outlet = titipan - laku - retur, dihitung otomatis.
+- **Tagihan dihitung dari jumlah laku**, bukan jumlah titipan. Retur tidak ditagih. Laku terisi otomatis sama dengan titipan dikurangi retur sampai Anda mengubahnya; ubah titipan lewat tombol pensil saat laporan penjualan masuk.
+- Titipan lama (tanpa data laku) dianggap laku semua, sehingga tagihan lama tidak berubah.
 
 ## Menu Outlet: tabel dan kelompok (v1.9.3)
-- Titipan tiap outlet tampil sebagai **tabel** (Tanggal, Produk, Jml terjual, Subtotal, Aksi ubah/hapus).
+- Titipan tiap outlet tampil sebagai **tabel** (Tanggal, Produk, Jml laku, Subtotal, Aksi ubah/hapus).
 - Dikelompokkan **per bulan**, lalu per status: *Belum lunas* (terbuka) dan *Lunas* (terlipat). Tekan judul kelompok untuk membuka/menutup.
 
 ## Daftar produk & harga (v1.9.4)
@@ -148,6 +148,7 @@ Tampilan mengikuti **lebar layar** (viewport), bukan jenis perangkat:
 ## Versi
 Penomoran versi disederhanakan menjadi **dua angka** (mayor.minor). Perbaikan kecil atau fitur baru cukup menaikkan angka kedua: 1.1, 1.2, dan seterusnya; angka pertama naik bila ada perubahan besar. Nomor versi hanya ada di tiga tempat: `APP_V` di `index.html` (tampil di bagian bawah menu Lainnya), nama cache `V` di `sw.js`, dan daftar ini. Jangan ubah `APP_SALT` atau `konsiku-v1` di `api/data.js`: itu bukan nomor versi, melainkan bagian dari pengacakan PIN, dan mengubahnya membuat PIN lama tidak bisa masuk.
 
+- **1.2** (22 Des 2026): istilah form titipan disesuaikan dengan sistem titipan. *Terjual* diganti **Laku**, *Retur* menjadi **Retur (tidak laku)**, ditambah keterangan singkat di form; status *Tdk terjual* menjadi *Tdk laku*, dan pratinjau form menulis *Masih di outlet* dan *Tagihan (laku)*. Hanya teks yang berubah; data dan perhitungan sama.
 - **1.1** (21 Des 2026): menu Bayar. Angka *Titipan*, *Dibayar*, dan *Sisa* di Status tagihan per outlet (juga di baris TOTAL SEMUA OUTLET) kini bisa diketuk dan membuka rincian: daftar titipan (libur ikut tampil), daftar pembayaran, atau daftar titipan yang masih ada sisanya, dengan tab untuk berpindah antar tiga tampilan serta tombol Bayar atau Lunasi. Riwayat pembayaran mendapat tombol **pratinjau** (ikon mata) di samping ubah dan hapus: tampil jumlah, cara bayar, catatan, titipan mana yang dilunasi (dibayar, sisa, kelebihan), dengan tombol Salin, Foto, dan Ubah.
 - **1.0** (17 Des 2026): penomoran dimulai ulang dari 1.0 (sebelumnya 2.5.11), isi aplikasi sama dengan 2.5.11: status **Libur** yang tampil berurutan tanggal di tabel Outlet, tombol *Tandai libur*, menu Outlet dan Inventori dirapikan, serta *Rekap pemakaian bahan* per bahan (keseluruhan atau per bulan). Angka versi di judul bagian lain README (v1.7, v2.x, dan sebagainya) mengacu pada penomoran lama.
 

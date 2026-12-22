@@ -440,9 +440,10 @@ body:has(.lkpage) main{margin:0 auto!important;max-width:440px!important;padding
 <div id="fqw"><label>Jumlah titipan</label><input type="number" id="fq" min="1" inputmode="numeric" placeholder="12"></div>
 <div id="fpw"><label>Produk</label><input id="fp" list="prl" maxlength="40" placeholder="mis. Jahe Merah Bubuk"><datalist id="prl"></datalist></div>
 <div id="fhw"><label>Harga satuan (Rp)</label><input type="number" id="fh" inputmode="numeric" placeholder="10000"></div>
-<div id="fsw"><label>Terjual</label><input type="number" id="fs" min="0" inputmode="numeric" placeholder="0"></div>
-<div id="frw"><label>Retur</label><input type="number" id="fr" min="0" inputmode="numeric" placeholder="0"></div>
+<div id="fsw"><label>Laku</label><input type="number" id="fs" min="0" inputmode="numeric" placeholder="0"></div>
+<div id="frw"><label>Retur (tidak laku)</label><input type="number" id="fr" min="0" inputmode="numeric" placeholder="0"></div>
 </div>
+<div class="d" id="fhn" style="margin-top:8px">Titipan baru: cukup isi jumlah titipan. Laku terisi otomatis sama dengan titipan; ubah Laku dan Retur saat laporan dari outlet masuk.</div>
 <div class="d" id="fz" style="margin-top:8px"></div>
 <div class="d" id="fe" style="color:#dc2626;margin-top:8px"></div>
 <div class="acts" style="margin:16px 0 0"><button class="btn p" data-a="save" style="flex:1;justify-content:center">Simpan</button><button class="btn" data-a="close">Batal</button></div>
@@ -589,10 +590,10 @@ async function boot(){
     S=L;REV=lr;dirty=ld;norm();render();setStat('Offline: memakai salinan di perangkat ini')
   }else fail((res&&res.j&&res.j.error)||'Tidak bisa terhubung. Periksa internet.');
 }
-const APP_V='1.1',APP_D='21 Des 2026';
+const APP_V='1.2',APP_D='22 Des 2026';
 let tab='home',pre=0,msg='',per='bln',rk='all';
 const act=o=>o.items.filter(i=>!i.c);
-// Titipan: qty = dititipkan, sold = terjual, ret = retur. Tagihan dihitung dari yang terjual. Data lama (tanpa sold) dianggap terjual semua. Sisa di outlet = titipan - terjual - retur.
+// Titipan: qty = dititipkan, sold = laku, ret = retur (tidak laku). Tagihan dihitung dari yang laku. Data lama (tanpa sold) dianggap laku semua. Masih di outlet = titipan - laku - retur.
 const sq=i=>i.sold!=null?i.sold:i.qty-(i.ret||0);
 const iv=i=>sq(i)*i.price;
 const dtl=i=>(i.sold!=null||i.ret)?` <small>(titip ${i.qty}${i.ret?', retur '+i.ret:''}${rm(i)>0?', sisa '+rm(i):''})</small>`:'';
@@ -673,7 +674,7 @@ function out(){
     const months=Object.keys(by).sort().reverse();
     const cur=months[0];
     const body=months.map(ym=>{
-      const all=by[ym],LB=all.filter(i=>i.libur),L=all.filter(i=>!i.libur).sort((a,b)=>a.date.localeCompare(b.date)),bl=L.filter(i=>AL[oi].get(i)[0]!=='Lunas'&&AL[oi].get(i)[0]!=='Tdk terjual'),ln=L.filter(i=>!bl.includes(i));
+      const all=by[ym],LB=all.filter(i=>i.libur),L=all.filter(i=>!i.libur).sort((a,b)=>a.date.localeCompare(b.date)),bl=L.filter(i=>AL[oi].get(i)[0]!=='Lunas'&&AL[oi].get(i)[0]!=='Tdk laku'),ln=L.filter(i=>!bl.includes(i));
       const onlyL=!L.length;LB.forEach(x=>{if(onlyL)return;let pv=null;L.forEach(y=>{if(y.date<x.date)pv=y});const ref=pv||L[0];(bl.includes(ref)?bl:ln).push(x)});bl.sort((a,b)=>a.date.localeCompare(b.date));ln.sort((a,b)=>a.date.localeCompare(b.date));
       const tt=L.reduce((a,i)=>a+iv(i),0),sis=bl.reduce((a,i)=>a+(left.get(i)||0),0),mk=oi+'|'+ym+'|m',mop=mk in FOLD?FOLD[mk]:(ym===cur||sis>0);
       const info=L.length+' entri'+(LB.length?' · '+LB.length+' libur':'');
@@ -1067,7 +1068,7 @@ function unlBody(f,d){
   const {U,A,UR,TT,TX,TV}=d,cd=(l,v,x)=>`<div class="c"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${x}</div></div>`;
   const nol=(S.produk||[]).map(x=>x.nama).filter(n=>n&&!U[n.trim().toLowerCase()]);
   const noteNol=nol.length?`<div class="c" style="margin-top:12px"><b>Belum ada titipan</b><div class="d" style="margin-top:4px">${nol.map(esc).join(', ')} belum dititipkan pada periode ini.</div></div>`:'';
-  if(!UR.length)return `<div class="c"><b>Tidak ada produk yang tidak laku</b><div class="d" style="margin-top:4px">Semua titipan pada periode ini terjual habis.</div></div>`+noteNol;
+  if(!UR.length)return `<div class="c"><b>Tidak ada produk yang tidak laku</b><div class="d" style="margin-top:4px">Semua titipan pada periode ini laku habis.</div></div>`+noteNol;
   const pct=TT?TX/TT*100:0;
   const cards=`<div class="grid">${cd('Tidak laku',n1(TX)+' porsi','dari '+n1(TT)+' porsi dititip')}${cd('Persentase',n1(pct)+'%','dari total titipan')}${cd('Nilai tidak laku','Rp '+rp(TV),'perkiraan, pada harga jual')}${cd('Produk terdampak',UR.length,'dari '+A.length+' produk')}</div>`;
   const bars=`<div class="c" style="margin-top:12px"><b>Produk paling banyak tidak laku</b>${hb(UR.map(u=>({l:u.n,v:u.v,t:n1(u.x)+' porsi · '+n1(u.x/u.t*100)+'% · Rp '+rp(u.v)})))}</div>`;
@@ -1097,11 +1098,11 @@ function ana(){
   const cd=(l,v,d)=>`<div class="c"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
   const outs=S.outlets.map(o=>{const it=o.items.filter(i=>f.some(x=>x===i||(x.o===o.name&&x.date===i.date&&x.qty===i.qty&&x.sold===i.sold&&x.prod===i.prod&&x.price===i.price)));return{l:'Outlet '+o.name,q:it.reduce((s,i)=>s+sq(i),0),r:it.reduce((s,i)=>s+iv(i),0)}});
   return head+fold('ana','Analisa produk',TQ+' porsi · Rp '+rp(TR),`<div class="grid">${cd('Total porsi',TQ,nd+' hari tercatat')}${cd('Total omzet','Rp '+rp(TR),'periode terpilih')}${cd('Harga rata-rata','Rp '+rp(TR/TQ),'per porsi (tertimbang)')}${cd('Rata-rata/hari',n1(aq)+' porsi','Rp '+rp(TR/nd))}</div>`)+fold('trn','Tren harian','Porsi per hari, 14 hari terakhir',`<div class="c"><div class="d" style="margin-bottom:6px">Porsi per hari (14 hari terakhir), garis putus = rata-rata</div>${vb(dk.slice(-14).map(k=>({l:pd(k).getDate(),v:D[k].q})),aq)}</div>`)+fold('pol','Pola hari','Paling ramai: '+bw.l,`<div class="c"><div class="d" style="margin-bottom:6px">Rata-rata porsi per hari dalam minggu</div>${vb(ord)}</div>`)+fold('prd','Per produk',pr.length+' produk · terlaris '+esc(pr[0].n),`<div class="c"><b>Omzet</b>${hb(pr.map(p=>({l:p.n,v:p.r,t:'Rp '+rp(p.r)+' · '+Math.round(p.r/TR*100)+'%'})))}<div style="margin-top:16px"><b>Jumlah porsi</b></div>${hb(pr.map(p=>({l:p.n,v:p.q,t:p.q+' porsi'})))}<div style="margin-top:16px"><b>Harga rata-rata</b></div>${hb(pr.map(p=>({l:p.n,v:p.r/p.q,t:'Rp '+rp(p.r/p.q)})))}</div>
-  ${pr.map(p=>`<div class="c" style="margin-top:12px"><div class="row" style="padding-top:0"><b class="serif" style="font-size:1.1rem">${esc(p.n)}</b><span class="tag">${Math.round(p.r/TR*100)}% omzet</span></div><div class="ms"><div>Total porsi<b>${p.q}</b></div><div>Omzet<b>Rp ${rp(p.r)}</b></div><div>Harga rata-rata<b>Rp ${rp(p.r/p.q)}</b></div><div>Porsi per hari<b>${n1(p.q/p.d.size)}</b></div></div><div class="d">Rentang harga: ${p.lo===p.hi?'tetap Rp '+rp(p.lo):'Rp '+rp(p.lo)+' sampai Rp '+rp(p.hi)} · terjual di ${p.d.size} hari</div></div>`).join('')}`)+fold('unl','Produk tidak laku',UD.UR.length?'Tidak laku: '+n1(UD.TX)+' porsi · Rp '+rp(UD.TV):'Tidak ada yang tidak laku',unlBody(f,UD))+(S.outlets.length>1?fold('out','Per outlet',S.outlets.length+' outlet',`<div class="c">${hb(outs.map(o=>({l:o.l,v:o.r,t:o.q+' porsi · Rp '+rp(o.r)})))}</div>`):'')+fold('evl','Catatan evaluasi','Terlaris: '+esc(pr[0].n),`<div class="c">
+  ${pr.map(p=>`<div class="c" style="margin-top:12px"><div class="row" style="padding-top:0"><b class="serif" style="font-size:1.1rem">${esc(p.n)}</b><span class="tag">${Math.round(p.r/TR*100)}% omzet</span></div><div class="ms"><div>Total porsi<b>${p.q}</b></div><div>Omzet<b>Rp ${rp(p.r)}</b></div><div>Harga rata-rata<b>Rp ${rp(p.r/p.q)}</b></div><div>Porsi per hari<b>${n1(p.q/p.d.size)}</b></div></div><div class="d">Rentang harga: ${p.lo===p.hi?'tetap Rp '+rp(p.lo):'Rp '+rp(p.lo)+' sampai Rp '+rp(p.hi)} · laku di ${p.d.size} hari</div></div>`).join('')}`)+fold('unl','Produk tidak laku',UD.UR.length?'Tidak laku: '+n1(UD.TX)+' porsi · Rp '+rp(UD.TV):'Tidak ada yang tidak laku',unlBody(f,UD))+(S.outlets.length>1?fold('out','Per outlet',S.outlets.length+' outlet',`<div class="c">${hb(outs.map(o=>({l:o.l,v:o.r,t:o.q+' porsi · Rp '+rp(o.r)})))}</div>`):'')+fold('evl','Catatan evaluasi','Terlaris: '+esc(pr[0].n),`<div class="c">
   <div class="ev"><span>Produk terlaris</span>${esc(pr[0].n)} (${pr[0].q} porsi, ${Math.round(pr[0].r/TR*100)}% omzet)</div>
   ${nd>1?`<div class="ev"><span>Hari tertinggi</span>${fd(hi)} (${n1(D[hi].q)} porsi)</div>
   <div class="ev"><span>Hari terendah</span>${fd(lo)} (${n1(D[lo].q)} porsi)</div>`:`<div class="ev"><span>Data harian</span>Baru 1 hari tercatat (${fd(hi)}, ${n1(D[hi].q)} porsi). Hari tertinggi dan terendah tampil setelah ada minimal 2 hari data.</div>`}
-  <div class="ev"><span>Paling banyak tidak laku</span>${UD.UR.length?esc(UD.UR[0].n)+' ('+n1(UD.UR[0].x)+' porsi, Rp '+rp(UD.UR[0].v)+')':'Tidak ada, semua titipan terjual'}</div>
+  <div class="ev"><span>Paling banyak tidak laku</span>${UD.UR.length?esc(UD.UR[0].n)+' ('+n1(UD.UR[0].x)+' porsi, Rp '+rp(UD.UR[0].v)+')':'Tidak ada, semua titipan laku'}</div>
   <div class="ev"><span>Hari paling ramai (rata-rata)</span>${bw.l} (${n1(bw.v)} porsi)</div>
   <div class="ev"><span>Konsistensi harga</span>${pr.every(p=>p.lo===p.hi)?'Harga satuan stabil di semua produk':pr.filter(p=>p.lo!==p.hi).map(p=>esc(p.n)).join(', ')+' memiliki harga yang berubah-ubah'}</div></div>`);
 }
@@ -1241,7 +1242,7 @@ document.addEventListener('input',e=>{if(GS.m==='opname'&&(e.target.id==='b3'||e
 const paid=oi=>(S.pay||[]).filter(p=>p.o===oi&&!p.c).reduce((s,p)=>s+p.amt,0);
 const due=oi=>tot(S.outlets[oi])-paid(oi);
 // Pembayaran dialokasikan ke titipan yang dipilih, sisanya ke titipan paling lama lebih dulu
-function alloc(oi){const m=new Map();plan(oi).its.forEach(t=>{m.set(t.i,t.i.libur?['Libur','']:t.full<=0?['Tdk terjual','']:t.left<=0?['Lunas','ok']:t.left<t.full?['Sebagian','w']:['Belum',''])});return m}
+function alloc(oi){const m=new Map();plan(oi).its.forEach(t=>{m.set(t.i,t.i.libur?['Libur','']:t.full<=0?['Tdk laku','']:t.left<=0?['Lunas','ok']:t.left<t.full?['Sebagian','w']:['Belum',''])});return m}
 const pst=(t,p)=>t===0?['Kosong','']:p<t?(p>0?['Sebagian','w']:['Belum lunas','']):p>t?['Lebih bayar','w']:['Lunas','ok'];
 const mcls=m=>m==='Transfer'?'bl':m==='QRIS'?'or':(m==='Tunai'||!m)?'':'g0';
 function pay(){
@@ -1489,8 +1490,8 @@ async function obAct(a){
   obRender();
 }
 let ED=null,LASTP={p:'',h:''},FS={s:false};
-function fLib(){const on=$('#fl')&&$('#fl').checked;['fqw','fsw','frw','fpw','fhw'].forEach(k=>{const e=$('#'+k);if(e)e.style.display=on?'none':''});const z=$('#fz');if(on&&z)z.innerHTML='Status <b>Libur</b>: tidak ada tagihan pada tanggal ini'}
-function fPrev(){if($('#fl')&&$('#fl').checked){fLib();return}fLib();const q=+$('#fq').value||0,s=+$('#fs').value||0,r=+$('#fr').value||0,e=$('#fz');if(!e)return;const sisa=q-s-r;e.innerHTML=q>0?`Sisa di outlet: <b>${sisa}</b>${sisa<0?' (terjual + retur melebihi titipan)':''} · Ditagih: <b>Rp ${rp(s*(+$('#fh').value||0))}</b>`:''}
+function fLib(){const on=$('#fl')&&$('#fl').checked;['fqw','fsw','frw','fpw','fhw','fhn'].forEach(k=>{const e=$('#'+k);if(e)e.style.display=on?'none':''});const z=$('#fz');if(on&&z)z.innerHTML='Status <b>Libur</b>: tidak ada tagihan pada tanggal ini'}
+function fPrev(){if($('#fl')&&$('#fl').checked){fLib();return}fLib();const q=+$('#fq').value||0,s=+$('#fs').value||0,r=+$('#fr').value||0,e=$('#fz');if(!e)return;const sisa=q-s-r;e.innerHTML=q>0?`Masih di outlet: <b>${sisa}</b>${sisa<0?' (laku + retur melebihi titipan)':''} · Tagihan (laku): <b>Rp ${rp(s*(+$('#fh').value||0))}</b>`:''}
 function openSheet(oi,ix){
   const it=(ix!=null&&S.outlets[oi])?S.outlets[oi].items[ix]:null;ED=it?{o:oi,i:ix}:null;
   $('#fo').innerHTML=S.outlets.map((o,i)=>`<option value="${i}">${esc(o.name)}</option>`).join('');
@@ -1520,8 +1521,8 @@ document.addEventListener('click',async e=>{
     if(!Number.isInteger(q)||q<1||q>100000)return fe('Jumlah harus bilangan bulat, 1 sampai 100.000');
     if(!Number.isInteger(p)||p<1||p>10000000)return fe('Harga harus bilangan bulat, 1 sampai 10.000.000');
     const sv=$('#fs').value===''?q-(+$('#fr').value||0):+$('#fs').value,rt=+$('#fr').value||0;
-    if(!Number.isInteger(sv)||sv<0||!Number.isInteger(rt)||rt<0)return fe('Terjual dan retur harus bilangan bulat, minimal 0');
-    if(sv+rt>q)return fe('Terjual + retur ('+(sv+rt)+') melebihi jumlah titipan ('+q+')');
+    if(!Number.isInteger(sv)||sv<0||!Number.isInteger(rt)||rt<0)return fe('Laku dan retur harus bilangan bulat, minimal 0');
+    if(sv+rt>q)return fe('Laku + retur ('+(sv+rt)+') melebihi jumlah titipan ('+q+')');
     const pr=$('#fp').value.trim().slice(0,40),ni=+$('#fo').value;if(!pr)return fe('Isi nama produk');
     if(ED){const src=S.outlets[ED.o],n={...src.items[ED.i],date:d,qty:q,sold:sv,ret:rt,prod:pr,price:p};delete n.libur;if(ni===ED.o)src.items[ED.i]=n;else{src.items.splice(ED.i,1);S.outlets[ni].items.push(n)}ED=null;msg='Titipan diperbarui'}
     else{S.outlets[ni].items.push({id:uid(),date:d,qty:q,sold:sv,ret:rt,prod:pr,price:p});LASTP={p:pr,h:p};msg='Titipan tersimpan'}
