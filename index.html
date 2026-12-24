@@ -394,6 +394,10 @@ nav:empty{display:none}
 .hero.cp{padding:12px 16px 12px;border-radius:22px;margin-bottom:10px}.hero.cp .hv{font-size:1.75rem;margin:4px 0 8px}.hero.cp small{font-size:.8rem}.hero.cp .hd2{gap:6px}.hero.cp .hd2 span{padding:3px 10px;font-size:.72rem}
 .oq .pdl{text-align:left;padding:1px 0}.oc.tot{margin-bottom:6px}.oc .bypb{margin:2px 0 8px}
 .byt.byh td{padding:7px 4px 7px 8px}.byt.byh td b{display:inline;margin:0 6px 0 0}.byt.byh td small{margin-top:2px}.byt.byh td .jp{vertical-align:middle;display:inline-block;margin:0}.byt.byh td.ac .x{width:25px;height:25px;margin-left:2px;padding:4px}.byt.byh td.ac{padding-right:4px}.byt.byh td:first-child{padding-right:8px}
+.seg{display:flex;gap:4px;background:var(--inp);border-radius:15px;padding:4px;margin:0 0 10px}.seg button{flex:1;border:0;background:none;padding:9px 6px;border-radius:12px;font:inherit;font-size:.86rem;font-weight:800;color:var(--mu);cursor:pointer;min-height:0;margin:0;box-shadow:none;width:auto}.seg button.on{background:var(--cd,#fff);color:var(--tx);box-shadow:0 2px 8px rgba(15,23,42,.12)}
+.hero.rt{background:linear-gradient(135deg,#9a3412 0%,#ea580c 58%,#f59e0b 100%);box-shadow:0 18px 32px -16px rgba(234,88,12,.55)}
+.osm.rt{color:#c2410c;background:rgba(245,158,11,.16)}
+.c.rm{padding:10px 12px;margin-bottom:8px}.c.rm .rmh{display:flex;justify-content:space-between;align-items:center;gap:8px}.c.rm .rmh b{font-size:.95rem}.c.rm .rmb{height:8px;border-radius:99px;background:var(--inp);overflow:hidden;margin:8px 0 6px}.c.rm .rmb i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f59e0b,#ea580c)}.c.rm .m{font-size:.74rem;line-height:1.4}.c.rm.tot{background:var(--inp);box-shadow:none}
 .bk{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--inp);font-size:.84rem;line-height:1.55}.bk .m{font-weight:600}
 .pvp{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--inp);font-size:.9rem}.pvp span{color:var(--mu)}.pvp b{font-weight:800}
 .pva{font-size:1.7rem;font-weight:800;color:var(--gr);margin:10px 0 2px}
@@ -628,7 +632,7 @@ async function boot(){
     S=L;REV=lr;dirty=ld;norm();render();setStat('Offline: memakai salinan di perangkat ini')
   }else fail((res&&res.j&&res.j.error)||'Tidak bisa terhubung. Periksa internet.');
 }
-const APP_V='1.9',APP_D='23 Des 2026';
+const APP_V='1.10',APP_D='24 Des 2026';
 let tab='home',pre=0,msg='',per='bln',rk='all';
 const act=o=>o.items.filter(i=>!i.c);
 // Titipan: qty = dititipkan, sold = laku, ret = retur (tidak laku). Tagihan dihitung dari yang laku. Data lama (tanpa sold) dianggap laku semua. Masih di outlet = titipan - laku - retur.
@@ -1048,7 +1052,52 @@ function saveB(){
   const e=GS.id?S.biaya.find(x=>x.id===GS.id):null;
   if(e)Object.assign(e,rec);else S.biaya.push({id:uid(),...rec});
   save();$('#sh2').classList.remove('on');msg=e?'Biaya diperbarui':'Biaya tersimpan';render()}
+// ===== Laporan retur: per pembayaran dan per bulan =====
+// Retur sebuah titipan dikaitkan ke pembayaran PERTAMA yang menyentuh titipan itu (bf = 0), jadi tidak pernah terhitung dua kali.
+let RPV='kas';
+const pct1=(a,b)=>b>0?(Math.round(a/b*1000)/10).toString().replace('.',','):'0';
+const rpvSeg=()=>`<div class="seg">${[['kas','Rekap kas'],['retur','Retur']].map(([k,l])=>`<button class="${RPV===k?'on':''}" data-a="rpv" data-p="${k}">${l}</button>`).join('')}</div>`;
+function retData(){
+  const mon={},seen=new Set(),pays=[],unpaid=[];
+  S.outlets.forEach((o,oi)=>o.items.forEach(i=>{if(i.libur)return;const m=i.date.slice(0,7),r=mon[m]=mon[m]||{p:0,v:0,t:0,n:0,o:{}};r.t+=i.qty;if(i.ret>0){r.p+=i.ret;r.v+=i.ret*i.price;r.n++;const q=r.o[oi]=r.o[oi]||{p:0,v:0};q.p+=i.ret;q.v+=i.ret*i.price}}));
+  CL().forEach(c=>{const L=c.L.filter(l=>l.bf<=0.5&&l.i.ret>0);if(L.length){L.forEach(l=>seen.add(l.i.id));pays.push({c,L,p:L.reduce((a,l)=>a+l.i.ret,0),v:L.reduce((a,l)=>a+l.i.ret*l.i.price,0)})}});
+  S.outlets.forEach((o,oi)=>o.items.forEach(i=>{if(i.ret>0&&!i.libur&&!seen.has(i.id))unpaid.push({i,oi})}));
+  return{mon,pays,unpaid};
+}
+function retSum(){
+  const D=retData(),its=[];S.outlets.forEach(o=>o.items.forEach(i=>{if(!i.libur&&inPer(i.date))its.push(i)}));
+  const pays=D.pays.filter(x=>inPer(x.c.p.date)).sort((a,b)=>b.c.p.date.localeCompare(a.c.p.date)),unp=D.unpaid.filter(x=>inPer(x.i.date)).sort((a,b)=>b.i.date.localeCompare(a.i.date));
+  return{D,pays,unp,ms:Object.keys(D.mon).sort().reverse(),TP:its.reduce((a,i)=>a+(i.ret||0),0),TV:its.reduce((a,i)=>a+(i.ret||0)*i.price,0),TQ:its.reduce((a,i)=>a+i.qty,0),TN:its.filter(i=>i.ret>0).length};
+}
+const blnR=ym=>ML[+ym.slice(5,7)-1]+' '+ym.slice(0,4);
+function repRetur(){
+  const R=retSum(),{D,pays,unp,ms}=R,m12=ms.slice(0,12),mx=Math.max(1,...m12.map(m=>D.mon[m].v));
+  const hero=`<div class="hero rt"><small>${ic('box')}Retur ${PLB[per]}</small><div class="hv">${fq(R.TP)} porsi</div><div class="hd2"><span>Rp ${rp(R.TV)}</span><span>${pct1(R.TP,R.TQ)}% dari ${fq(R.TQ)} porsi titipan</span><span>${R.TN} titipan ada retur</span></div></div>`;
+  const mrow=m=>{const r=D.mon[m],os=Object.keys(r.o).map(k=>esc(short(S.outlets[k].name))+' '+fq(r.o[k].p)).join(' · ');
+    return `<div class="c rm"><div class="rmh"><b>${blnR(m)}</b><span class="osm rt">${fq(r.p)} porsi · Rp ${rp(r.v)}</span></div><div class="rmb"><i style="width:${Math.max(r.v>0?4:0,Math.round(r.v/mx*100))}%"></i></div><div class="m">${pct1(r.p,r.t)}% dari ${fq(r.t)} porsi titipan${r.n?' · '+r.n+' titipan':''}${os?' · '+os:''}</div></div>`};
+  const tm=m12.reduce((a,m)=>({p:a.p+D.mon[m].p,v:a.v+D.mon[m].v,t:a.t+D.mon[m].t}),{p:0,v:0,t:0});
+  const months=m12.length?m12.map(mrow).join('')+`<div class="c rm tot"><div class="rmh"><b>Total ${m12.length} bulan</b><span class="osm rt">${fq(tm.p)} porsi · Rp ${rp(tm.v)}</span></div><div class="m">${pct1(tm.p,tm.t)}% dari ${fq(tm.t)} porsi titipan</div></div>`:'<div class="c"><span class="d">Belum ada titipan.</span></div>';
+  const pcard=x=>{const c=x.c,p=c.p,o=S.outlets[c.oi],m=p.m||'Tunai',ck='rt|'+p.id,opn=ck in FOLD?FOLD[ck]:false;
+    return `<details class="og oc c" data-k="${ck}"${opn?' open':''}><summary>${av(c.oi,o.name)}<div class="onm"><b>${esc(short(o.name))} · ${sd(p.date)}</b><div class="m"><span class="jp ${mcls(m)}">${esc(m)}</span> Rp ${rp(p.amt)}${p.ket?' · '+esc(p.ket):''}</div></div><span class="osm rt">Retur ${fq(x.p)}</span></summary><div class="tw"><table class="tb byt"><thead><tr><th>Titipan</th><th class="n">Titip</th><th class="n">Retur</th><th class="n">Nilai</th></tr></thead><tbody>${x.L.map(l=>`<tr><td>${sd(l.i.date)}<small>${esc(l.i.prod)}</small></td><td class="n">${fq(l.i.qty)}</td><td class="n">${fq(l.i.ret)}</td><td class="n">${rp(l.i.ret*l.i.price)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total retur</td><td class="n">${fq(x.L.reduce((a,l)=>a+l.i.qty,0))}</td><td class="n">${fq(x.p)}</td><td class="n">${rp(x.v)}</td></tr></tfoot></table></div></details>`};
+  const TPp=pays.reduce((a,x)=>a+x.p,0),TVp=pays.reduce((a,x)=>a+x.v,0);
+  const pc=pays.length?pays.map(pcard).join('')+`<div class="c rm tot"><div class="rmh"><b>Retur pada pembayaran</b><span class="osm rt">${fq(TPp)} porsi · Rp ${rp(TVp)}</span></div><div class="m">${pays.length} pembayaran memuat retur. Retur dikaitkan ke pembayaran pertama yang menyentuh titipannya.</div></div>`:'<div class="c"><span class="d">Tidak ada retur pada pembayaran periode ini.</span></div>';
+  const up=unp.length?`<div class="sec">Retur dari titipan yang belum dibayar</div><div class="c"><div class="tw"><table class="tb byt"><thead><tr><th>Tgl</th><th>Outlet</th><th class="n">Retur</th><th class="n">Nilai</th></tr></thead><tbody>${unp.map(({i,oi})=>`<tr><td>${sd(i.date)}</td><td>${esc(short(S.outlets[oi].name))}</td><td class="n">${fq(i.ret)}</td><td class="n">${rp(i.ret*i.price)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="2">Total</td><td class="n">${fq(unp.reduce((a,x)=>a+x.i.ret,0))}</td><td class="n">${rp(unp.reduce((a,x)=>a+x.i.ret*x.i.price,0))}</td></tr></tfoot></table></div></div>`:'';
+  return `<h1>Laporan</h1><p class="sub">Retur per pembayaran dan per bulan</p>${rpvSeg()}${chipsP()}${hero}${msg?`<p><b>${msg}</b></p>`:''}
+  <div class="acts"><button class="btn p s" data-a="copyret">${ic3('copy')}Salin laporan retur</button></div>
+  <div class="sec">Retur per bulan</div>${months}
+  <div class="sec">Retur per pembayaran (${PLB[per]})</div>${pc}${up}`;
+}
+function retText(){
+  const R=retSum(),{D,pays,unp,ms}=R;let t='Bismillah,  laporan retur '+(S.nama||'KonsiKu')+' :\n\n*Per bulan*\n';
+  ms.slice(0,12).forEach(m=>{const r=D.mon[m];t+=`${blnR(m)} : ${fq(r.p)} porsi (Rp.${rp(r.v)},-) dari ${fq(r.t)} porsi titipan, ${pct1(r.p,r.t)}%\n`});
+  t+='\n*Per pembayaran ('+PLB[per]+')*\n';
+  if(!pays.length)t+='Tidak ada retur.\n';
+  pays.forEach((x,n)=>{const p=x.c.p;t+=`${n+1}. ${fd(p.date)} - ${short(S.outlets[x.c.oi].name)} (${p.m||'Tunai'}) Rp.${rp(p.amt)},-\n   Retur ${fq(x.p)} porsi (Rp.${rp(x.v)},-): ${x.L.map(l=>sd(l.i.date)+' '+fq(l.i.ret)).join(', ')}\n`});
+  if(unp.length)t+=`\n*Retur dari titipan belum dibayar*\n`+unp.map(({i,oi})=>`${sd(i.date)} ${short(S.outlets[oi].name)} : ${fq(i.ret)} porsi (Rp.${rp(i.ret*i.price)},-)`).join('\n')+'\n';
+  return t+`\n*Total retur ${PLB[per]} : ${fq(R.TP)} porsi (Rp.${rp(R.TV)},-), ${pct1(R.TP,R.TQ)}% dari ${fq(R.TQ)} porsi titipan*\n`;
+}
 function rep(){
+  if(RPV==='retur')return repRetur();
   const cl=CL().filter(c=>inPer(c.p.date)),tb=(h,r,f)=>`<div class="tw"><table class="tb"><thead><tr>${h.map(x=>`<th${x[1]?` class="${x[1]}"`:''}>${x[0]}</th>`).join('')}</tr></thead><tbody>${r}</tbody>${f?`<tfoot>${f}</tfoot>`:''}</table></div>`;
   const IN=cl.reduce((a,c)=>a+c.p.amt,0),OW=S.outlets.reduce((s,o,oi)=>s+Math.max(0,due(oi)),0);
   const M={};cl.forEach(c=>{const k=c.p.m||'Tunai';(M[k]=M[k]||{n:0,v:0}).n++;M[k].v+=c.p.amt});
@@ -1062,7 +1111,7 @@ function rep(){
   const clusters=list.map(c=>{const p=c.p;return `<div class="c" style="margin-bottom:12px"><div class="ch2"><div class="who">${av(c.oi,S.outlets[c.oi].name)}<div><b class="serif" style="font-size:1.02rem">Outlet ${esc(S.outlets[c.oi].name)}</b><div class="m">Dibayar ${fd(p.date)} · ${esc(p.m||'Tunai')}${p.ket?' · '+esc(p.ket):''}</div></div></div><div style="text-align:right;white-space:nowrap"><b style="color:var(--gr)">Rp ${rp(p.amt)}</b>${c.cid?'<div><span class="tag">ditutup</span></div>':''}</div></div>${LC(tb,[['Tgl'],['Produk'],['Subtotal','n'],['Dibayar / sisa','n']],c.L.map(l=>`<tr><td>${sd(l.i.date)}</td><td>${esc(l.i.prod)}<small>Titip ${fq(l.i.qty)} · Retur ${fq(l.i.ret||0)} · Laku ${fq(sq(l.i))}<br>x Rp ${rp(l.i.price)}</small></td><td class="n">${rp(l.full)}</td><td class="n"><span class="gr">${rp(l.u)}</span><small class="${l.rest>0?'rd':''}">${l.rest>0?'sisa '+rp(l.rest):note(l)}</small></td></tr>`).join('')+(c.lebih>0?`<tr><td colspan="3">Kelebihan bayar</td><td class="n">${rp(c.lebih)}</td></tr>`:''),`<tr><td colspan="3">Total dibayar</td><td class="n">${rp(p.amt)}</td></tr>`)}<div class="acts" style="margin:10px 0 0"><button class="btn s" data-a="copyc" data-id="${p.id}">${ic3('copy')}Salin rekap</button><button class="btn s" data-a="imgc" data-id="${p.id}">${ic3('doc')}Foto rekap</button>${c.cid?'':`<button class="btn s" data-a="pedit" data-id="${p.id}">Ubah pembayaran</button>`}</div></div>`}).join('');
   const bRows=Object.entries(KT).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${rp(v)}</td></tr>`).join('')+(Math.abs(BB)>0.5?`<tr><td>Bahan baku terpakai<small>dihitung saat bahan dipakai, bukan saat dibeli</small></td><td class="n">${rp(BB)}</td></tr>`:'');
   const bDet=[...BM.map(x=>({date:x.date,k:x.kat,ket:x.ket||'',v:x.amt})),...PI.useRows.map(r=>({date:'',k:'Bahan terpakai',ket:r.nama+' '+fq(r.qty)+' '+r.sat,v:r.v})),...PI.wasteRows.map(r=>({date:'',k:'Bahan rusak',ket:r.nama+' '+fq(r.qty)+' '+r.sat,v:r.v}))].sort((a,b)=>b.date.localeCompare(a.date));
-  return `<h1>Laporan</h1><p class="sub">Pembayaran masuk, rincian titipan, dan biaya</p>${chipsP()}${cl.length?`<div class="acts"><button class="btn p" data-a="copyall">${ic3('copy')}Salin semua rekap</button></div>`:''}${msg?`<p><b>${msg}</b></p>`:''}
+  return `<h1>Laporan</h1><p class="sub">Pembayaran masuk, rincian titipan, dan biaya</p>${rpvSeg()}${chipsP()}${cl.length?`<div class="acts"><button class="btn p" data-a="copyall">${ic3('copy')}Salin semua rekap</button></div>`:''}${msg?`<p><b>${msg}</b></p>`:''}
   <div class="sec">Pembayaran masuk (${PLB[per]})</div><div class="c">${t1}</div>
   ${list.length?`<div class="sec">Per cara bayar</div><div class="c">${t2}</div><div class="sec">Rincian per pembayaran</div>${clusters}`:''}
   ${OW>0?`<div class="d" style="margin:4px 4px 0">Tagihan berjalan Rp ${rp(OW)} belum masuk rekap karena belum dibayar.</div>`:''}
@@ -1755,6 +1804,8 @@ document.addEventListener('click',async e=>{
   else if(a==='per'){per=b.dataset.p;render()}
   else if(a==='rk'){rk=b.dataset.p;render()}
   else if(a==='phall'){PHA=!PHA;render()}
+  else if(a==='rpv'){RPV=b.dataset.p;render();window.scrollTo(0,0)}
+  else if(a==='copyret'){msg=(await cp(retText()))?'Laporan retur tersalin':'Gagal menyalin laporan retur';render()}
   else if(a==='hdet')hdDet(b.dataset.k)
   else if(a==='hday')hdDay(b.dataset.d,'Titipan tanggal '+fd(b.dataset.d),'hmon')
   else if(a==='hmon')hdMon(HDB||'month')
