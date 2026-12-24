@@ -38,6 +38,7 @@ header>*{position:relative}
 header div.t{flex:1;min-width:0}
 header b{font-size:1.2rem;font-weight:800;display:block;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header small{color:rgba(255,255,255,.82);font-size:.76rem;font-weight:500}
+.net{display:flex;align-items:center;gap:6px;margin-top:3px}.net .n3d{width:18px;height:18px;flex:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}.net small.nt{font-size:.7rem;font-weight:800;letter-spacing:.03em;color:#fff}.net.nOn .noff,.net.nOff .non{display:none}.net.nOff small.nt{color:#fecaca}
 .fab{width:48px;height:48px;border-radius:16px;border:0;background:linear-gradient(135deg,#FFC93C,#FF9F1C);color:#3A2300;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 18px -6px rgba(255,159,28,.8);flex:none}
 .fab svg{width:26px;height:26px;stroke-width:2.4}
 main{max-width:640px;margin:0 auto;padding:20px 16px 120px}
@@ -450,7 +451,7 @@ body:has(.lkpage) main{margin:0 auto!important;max-width:440px!important;padding
 <body>
 <header>
 <div class="logo has def" id="lgo"><img src="/logo-mark.png" alt="Logo"></div>
-<div class="t"><b id="hn">KonsiKu</b><small id="hd"></small><small id="st" style="display:block;margin-top:1px;text-transform:none;letter-spacing:.02em"></small></div>
+<div class="t"><b id="hn">KonsiKu</b><small id="hd"></small><div class="net nOn" id="net" role="status" aria-live="polite"><svg class="n3d non" viewBox="0 0 32 32" aria-hidden="true"><defs><radialGradient id="nGon" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="#bbf7d0"/><stop offset=".45" stop-color="#22c55e"/><stop offset="1" stop-color="#14532d"/></radialGradient></defs><circle cx="16" cy="16" r="14" fill="url(#nGon)"/><circle cx="16" cy="16" r="13.3" fill="none" stroke="#fff" stroke-opacity=".35"/><ellipse cx="12" cy="8.6" rx="7.2" ry="4" fill="#fff" opacity=".42"/><g fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M9 15.8Q16 10 23 15.8"/><path d="M12 19.4Q16 16.2 20 19.4"/></g><circle cx="16" cy="22.8" r="1.9" fill="#fff"/></svg><svg class="n3d noff" viewBox="0 0 32 32" aria-hidden="true"><defs><radialGradient id="nGoff" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="#fecaca"/><stop offset=".45" stop-color="#ef4444"/><stop offset="1" stop-color="#7f1d1d"/></radialGradient></defs><circle cx="16" cy="16" r="14" fill="url(#nGoff)"/><circle cx="16" cy="16" r="13.3" fill="none" stroke="#fff" stroke-opacity=".35"/><ellipse cx="12" cy="8.6" rx="7.2" ry="4" fill="#fff" opacity=".4"/><g fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".92"><path d="M9 15.8Q16 10 23 15.8"/><path d="M12 19.4Q16 16.2 20 19.4"/></g><circle cx="16" cy="22.8" r="1.9" fill="#fff"/><path d="M8.6 8.6L23.4 23.4" stroke="#7f1d1d" stroke-width="3.8" stroke-linecap="round"/><path d="M8.6 8.6L23.4 23.4" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><small class="nt" id="nt">Online</small></div><small id="st" style="display:block;margin-top:1px;text-transform:none;letter-spacing:.02em"></small></div>
 <button class="fab out2" id="lo" data-a="logout" aria-label="Keluar" hidden><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
 </header>
 <main id="app"></main>
@@ -531,7 +532,9 @@ const setBase=t=>{BASE=t;LS.s('rr77base',t)};
 const cache=()=>{if(GUEST){if(!LS.s('rr77guest',JSON.stringify(S)))toast('Gagal menyimpan di perangkat ini (penyimpanan penuh atau diblokir). Salin cadangan sekarang.','err');return}LS.s('rr77v2',JSON.stringify(S));LS.s('rr77rev',String(REV))};
 const setStat=t=>{stat=t;const e=$('#st');if(e)e.textContent=t};
 // ===== Popup konfirmasi (toast): berhasil / gagal / peringatan =====
-let _tm='',_tt=0,_tf=0,_tid=0;
+let _tm='',_tt=0,_tf=0,_tid=0,_nf=false;
+// Status koneksi di top bar: Online bila perangkat terhubung dan simpan ke server terakhir berhasil
+function netSet(){const on=navigator.onLine!==false&&!_nf,e=document.getElementById('net'),t=document.getElementById('nt');if(!e||!t)return;e.classList.toggle('nOn',on);e.classList.toggle('nOff',!on);t.textContent=on?'Online':'Offline';e.title=on?'Terhubung ke internet':'Tidak ada koneksi. Data tersimpan di perangkat dan disinkronkan saat online.'}
 function msgKind(t,def){t=String(t||'');
   if(/gagal|ditolak|tidak valid|tidak bisa|tidak boleh|salah|tidak cocok|tidak ditemukan|tidak terbaca|belum tersimpan|tidak disimpan|sudah ditutup buku|dibatalkan/i.test(t))return 'err';
   if(/tekan simpan lagi|melebihi|belum ada|sudah ada|harus|minimal|baru bisa|dulu/i.test(t))return 'warn';
@@ -578,8 +581,8 @@ async function push(){
     if(r.status===409&&j&&j.data){const mg=valid(j.data)?safeMerge(BASE,S,j.data):null;if(mg){S=mg;norm();REV=j.rev;setBase(jk(j.data));dirty=true;LS.s('rr77dirty','1');cache();msg='Perubahan Anda digabung dengan data terbaru dari perangkat lain';busy=false;render();push();return}LS.s('rr77lost',JSON.stringify(S));S=j.data;norm();REV=j.rev;setBase(jk(S));dirty=false;LS.d('rr77dirty');cache();msg='Ada data yang lebih baru dari perangkat lain. Perubahan terakhir di perangkat ini tidak disimpan; salinannya ada di menu Lainnya.';busy=false;render();setStat('Dimuat ulang');return}
     if(!r.ok||!j||!Number.isInteger(j.rev))throw new Error('gagal');
     REV=j.rev;LS.s('rr77rev',String(REV));setBase(snap);busy=false;
-    if(dirty)push();else{LS.d('rr77dirty');setStat('Tersimpan');syncOk('Tersimpan')}
-  }catch(e){dirty=true;busy=false;setStat('Belum tersimpan. Akan dicoba lagi');syncFail()}
+    _nf=false;netSet();if(dirty)push();else{LS.d('rr77dirty');setStat('Tersimpan');syncOk('Tersimpan')}
+  }catch(e){dirty=true;busy=false;setStat('Belum tersimpan. Akan dicoba lagi');_nf=true;netSet();syncFail()}
 }
 const cl=()=>{const l=LS.g('rr77logo');return l&&/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(l)?l:''};
 const DEF_LOGO='/logo-mark.png';
@@ -632,7 +635,7 @@ async function boot(){
     S=L;REV=lr;dirty=ld;norm();render();setStat('Offline: memakai salinan di perangkat ini')
   }else fail((res&&res.j&&res.j.error)||'Tidak bisa terhubung. Periksa internet.');
 }
-const APP_V='1.10',APP_D='24 Des 2026';
+const APP_V='1.11',APP_D='24 Des 2026';
 let tab='home',pre=0,msg='',per='bln',rk='all';
 const act=o=>o.items.filter(i=>!i.c);
 // Titipan: qty = dititipkan, sold = laku, ret = retur (tidak laku). Tagihan dihitung dari yang laku. Data lama (tanpa sold) dianggap laku semua. Masih di outlet = titipan - laku - retur.
@@ -1582,6 +1585,7 @@ function render(){
   $('#nav').innerHTML=NAV.map(([k,i,l])=>`<button class="${tab===k?'on':''}" data-t="${k}">${ic3(i,TC[k])}${l}${k==='more'&&!S.backupAt?'<span class="dot"></span>':''}</button>`).join('');
   if(msg){if(msg!==_tm)toast(msg);_tm=msg}else _tm='';
   if(tab==='home')bukuHint();
+  netSet();
 }
 async function cp(t){try{await navigator.clipboard.writeText(t);return 1}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=0;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok}}
 
@@ -1896,7 +1900,7 @@ async function pull(){
   if(dirty||busy||!res.r.ok||!res.j||res.j.same||!Number.isInteger(res.j.rev)||res.j.rev<=REV||!valid(res.j.data))return;
   S=res.j.data;norm();REV=res.j.rev;setBase(jk(S));cache();msg='';render();setStat('Diperbarui');
 }
-window.addEventListener('online',push);setInterval(push,20000);setInterval(pull,120000);
+window.addEventListener('online',()=>{_nf=false;netSet();push()});window.addEventListener('offline',netSet);netSet();setInterval(push,20000);setInterval(pull,120000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){push();pull()}});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='pin'){const b=$('[data-a=pin]');if(b)b.click()}else if(e.target.id==='o_pin2'){const b=$('[data-a=ob-finish]');if(b)b.click()}});
 boot();
