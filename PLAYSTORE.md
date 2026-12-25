@@ -12,6 +12,7 @@
 ## B. Membuat file .aab
 1. pwabuilder.com > masukkan alamat web > Start > **Package for stores > Android**.
 2. Package ID mis. `com.namaanda.konsiku` (tidak bisa diganti setelah rilis). Nama: KonsiKu. Versi: 1 (kode versi harus naik setiap unggahan baru).
+   **Target API level: Android 16 (API 36) atau lebih tinggi.** Sejak 31 Agustus 2026 aplikasi baru dan pembaruan yang menargetkan API lebih rendah ditolak Play Console. Setelah paket jadi, cek `targetSdkVersion` di hasil PWABuilder; bila masih lebih rendah, perbarui PWABuilder/Bubblewrap atau naikkan sendiri sebelum unggah.
 3. Signing key: pilih *New*, **simpan file .keystore dan password** (jika hilang, aplikasi tidak bisa diperbarui). Sebaiknya aktifkan *Play App Signing* di Play Console.
 4. Unduh paket (.aab + assetlinks.json).
 
@@ -23,15 +24,17 @@
 
 ## D. Isi data aplikasi di Play Console
 **Nama:** KonsiKu
-**Deskripsi singkat (maks 80):** Catat titipan, terjual, retur, tagihan, dan pembayaran outlet dengan mudah.
+**Deskripsi singkat (maks 80):** Catat titipan, laku, retur, tagihan, dan pembayaran outlet dengan mudah.
 **Deskripsi lengkap:**
 KonsiKu membantu usaha kecil (kue, roti, nasi, kopi, dan produk titipan lain) mencatat titipan ke banyak outlet tanpa ribet.
-- Catat titipan harian: jumlah titip, terjual, dan retur. Tagihan dihitung otomatis dari yang terjual.
-- Lihat titipan per outlet dalam tabel, dikelompokkan per bulan dan status lunas.
-- Catat pembayaran dan pilih titipan mana yang dibayar.
-- Tutup tagihan per periode dan salin rekap untuk dikirim lewat WhatsApp.
-- Catat biaya dan stok bahan baku, lengkap dengan laporan untung rugi dan analisa produk.
-- Data tersimpan aman di akun Anda (dengan PIN), tetap bisa dibuka saat sinyal buruk.
+- Catat titipan harian: jumlah titip, laku, dan retur. Tagihan dihitung otomatis dari yang laku. Hari libur (titipan tidak dibawa) juga bisa dicatat.
+- Lihat titipan per outlet, dikelompokkan per bulan dan status lunas; kartu outlet bisa dilipat agar hemat layar.
+- Catat pembayaran, pilih titipan yang dibayar, dan lihat pratinjau pembayaran (cara bayar, titipan yang dilunasi, sisa).
+- Tutup tagihan per periode, salin rekap atau bagikan sebagai foto lewat WhatsApp.
+- Laporan retur per pembayaran dan per bulan, lengkap dengan persen retur dari titipan.
+- Catat biaya dan stok bahan baku, lengkap dengan rekap pemakaian bahan, laporan untung rugi, dan analisa produk.
+- Tutup buku tahunan: data tiap tahun terpisah tanpa ada data yang dihapus.
+- Data tersimpan aman di akun Anda (dengan PIN), tetap bisa dibuka saat sinyal buruk, dan terkirim otomatis saat kembali online.
 - Tanpa iklan.
 
 **Kategori:** Bisnis. **Kontak:** email Anda. **Kebijakan privasi:** `https://DOMAIN-ANDA/privacy`
@@ -40,7 +43,8 @@ KonsiKu membantu usaha kecil (kue, roti, nasi, kopi, dan produk titipan lain) me
 ## E. Formulir wajib
 - **Data safety** (jawaban sesuai aplikasi ini):
   - Mengumpulkan data: **Ya**. Dibagikan ke pihak ketiga: **Tidak** (Vercel/Upstash hanya memproses atas nama Anda sebagai penyedia layanan).
-  - Jenis data: *Info pribadi* (nama, nomor telepon yang diisi pengguna), *Info keuangan* (catatan pembayaran/tagihan pengguna), *File dan dokumen* tidak. Opsional isi: ya, semuanya dimasukkan sendiri oleh pengguna.
+  - Jenis data: *Info pribadi* (nama usaha dan pemilik, nomor WhatsApp usaha yang diisi pengguna), *Info keuangan* (catatan pembayaran, tagihan, dan biaya pengguna), **dan *Foto* (logo usaha dan logo mitra yang diunggah pengguna, disimpan di akun)**. Semuanya dimasukkan sendiri oleh pengguna dan bersifat opsional.
+  - Alamat IP dipakai sementara untuk membatasi percobaan PIN dan hanya disimpan dalam bentuk hash terpotong (10 menit sampai 24 jam). Bila ragu, centang juga *Pengenal perangkat atau lainnya* (tujuan: keamanan/pencegahan penipuan) supaya jawaban lebih aman.
   - Tujuan: Fungsi aplikasi. Enkripsi saat transit: **Ya**. Pengguna dapat meminta data dihapus: **Ya**.
 - **Penghapusan akun (Account deletion):** URL `https://DOMAIN-ANDA/hapus-akun`; di aplikasi: Lainnya > Hapus akun.
 - **Content rating:** isi kuesioner (tidak ada kekerasan, dll) > hasil biasanya "Semua usia".
@@ -77,3 +81,10 @@ Ikon toko 512 x 512 px untuk Play Console: pakai `icon-512.png` (latar putih, PN
 - Play Store tidak mewajibkan lisensi. Play Licensing hanya untuk aplikasi berbayar.
 - Jaga repositori GitHub tetap **privat** bila tidak ingin kode ditiru. Bila dipublikasikan, tambahkan file LICENSE sesuai keinginan.
 - Simpan file .keystore dan password di minimal dua tempat.
+
+## I. Status kesiapan (v1.11, Des 2026)
+Sudah siap: aplikasi web (PWA) dengan service worker, manifest, ikon 192/512/maskable, bisa dibuka saat offline; halaman Privasi, Syarat, Hapus akun; hapus akun di dalam aplikasi; tanpa iklan dan tanpa pelacak; PIN tidak disimpan asli.
+
+Masih perlu Anda kerjakan: (1) deploy ke domain yang stabil dan cek `/privacy`, `/syarat`, `/hapus-akun`; (2) buat paket Android di PWABuilder dengan target API 36; (3) isi `assetlinks.json` dengan nama paket dan fingerprint asli; (4) siapkan feature graphic 1024x500 dan screenshot HP; (5) isi Data safety dan formulir lain; (6) buat akun uji peninjau; (7) bila akun developer pribadi dibuat setelah 13 Nov 2023, jalankan closed test 12+ penguji selama 14 hari berturut-turut sebelum mengajukan akses produksi.
+
+Catatan hosting: paket gratis Vercel (Hobby) dibatasi untuk penggunaan pribadi non-komersial. Untuk aplikasi publik yang dipakai usaha, pertimbangkan paket berbayar atau hosting lain yang mengizinkan penggunaan komersial.

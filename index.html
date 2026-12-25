@@ -399,6 +399,10 @@ nav:empty{display:none}
 .hero.rt{background:linear-gradient(135deg,#9a3412 0%,#ea580c 58%,#f59e0b 100%);box-shadow:0 18px 32px -16px rgba(234,88,12,.55)}
 .osm.rt{color:#c2410c;background:rgba(245,158,11,.16)}
 .c.rm{padding:10px 12px;margin-bottom:8px}.c.rm .rmh{display:flex;justify-content:space-between;align-items:center;gap:8px}.c.rm .rmh b{font-size:.95rem}.c.rm .rmb{height:8px;border-radius:99px;background:var(--inp);overflow:hidden;margin:8px 0 6px}.c.rm .rmb i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f59e0b,#ea580c)}.c.rm .m{font-size:.74rem;line-height:1.4}.c.rm.tot{background:var(--inp);box-shadow:none}
+.hero.hp{background:linear-gradient(135deg,#064e3b 0%,#0f766e 55%,#14b8a6 100%);box-shadow:0 18px 32px -16px rgba(15,118,110,.55)}
+.hero.hp .hpb{display:flex;height:10px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.2);margin-top:12px}.hero.hp .hpb i{display:block;height:100%}.hpb .h{background:#fbbf24}.hpb .m{background:#4ade80}.hero.hp .hpl{display:flex;justify-content:space-between;margin-top:5px;font-size:.72rem;font-weight:700;opacity:.92}
+.osm.hp{color:#0f766e;background:rgba(20,184,166,.15)}.c.rm .rmb.hpbar i{background:linear-gradient(90deg,#14b8a6,#0f766e)}.c.rm .rmb.hpstk{display:flex;background:var(--inp)}.c.rm .rmb.hpstk i{height:100%;border-radius:0}.c.rm .rmb.hpstk .h{background:linear-gradient(90deg,#f59e0b,#ea580c)}.c.rm .rmb.hpstk .m{background:linear-gradient(90deg,#4ade80,#16a34a)}
+.tb tr.sub td{background:var(--inp)}
 .bk{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--inp);font-size:.84rem;line-height:1.55}.bk .m{font-weight:600}
 .pvp{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--inp);font-size:.9rem}.pvp span{color:var(--mu)}.pvp b{font-weight:800}
 .pva{font-size:1.7rem;font-weight:800;color:var(--gr);margin:10px 0 2px}
@@ -635,7 +639,7 @@ async function boot(){
     S=L;REV=lr;dirty=ld;norm();render();setStat('Offline: memakai salinan di perangkat ini')
   }else fail((res&&res.j&&res.j.error)||'Tidak bisa terhubung. Periksa internet.');
 }
-const APP_V='1.11',APP_D='24 Des 2026';
+const APP_V='1.12',APP_D='26 Des 2026';
 let tab='home',pre=0,msg='',per='bln',rk='all';
 const act=o=>o.items.filter(i=>!i.c);
 // Titipan: qty = dititipkan, sold = laku, ret = retur (tidak laku). Tagihan dihitung dari yang laku. Data lama (tanpa sold) dianggap laku semua. Masih di outlet = titipan - laku - retur.
@@ -1059,7 +1063,7 @@ function saveB(){
 // Retur sebuah titipan dikaitkan ke pembayaran PERTAMA yang menyentuh titipan itu (bf = 0), jadi tidak pernah terhitung dua kali.
 let RPV='kas';
 const pct1=(a,b)=>b>0?(Math.round(a/b*1000)/10).toString().replace('.',','):'0';
-const rpvSeg=()=>`<div class="seg">${[['kas','Rekap kas'],['retur','Retur']].map(([k,l])=>`<button class="${RPV===k?'on':''}" data-a="rpv" data-p="${k}">${l}</button>`).join('')}</div>`;
+const rpvSeg=()=>`<div class="seg">${[['kas','Rekap kas'],['retur','Retur'],['hpp','HPP']].map(([k,l])=>`<button class="${RPV===k?'on':''}" data-a="rpv" data-p="${k}">${l}</button>`).join('')}</div>`;
 function retData(){
   const mon={},seen=new Set(),pays=[],unpaid=[];
   S.outlets.forEach((o,oi)=>o.items.forEach(i=>{if(i.libur)return;const m=i.date.slice(0,7),r=mon[m]=mon[m]||{p:0,v:0,t:0,n:0,o:{}};r.t+=i.qty;if(i.ret>0){r.p+=i.ret;r.v+=i.ret*i.price;r.n++;const q=r.o[oi]=r.o[oi]||{p:0,v:0};q.p+=i.ret;q.v+=i.ret*i.price}}));
@@ -1099,7 +1103,41 @@ function retText(){
   if(unp.length)t+=`\n*Retur dari titipan belum dibayar*\n`+unp.map(({i,oi})=>`${sd(i.date)} ${short(S.outlets[oi].name)} : ${fq(i.ret)} porsi (Rp.${rp(i.ret*i.price)},-)`).join('\n')+'\n';
   return t+`\n*Total retur ${PLB[per]} : ${fq(R.TP)} porsi (Rp.${rp(R.TV)},-), ${pct1(R.TP,R.TQ)}% dari ${fq(R.TQ)} porsi titipan*\n`;
 }
+// ===== Laporan HPP per porsi =====
+// HPP per porsi = bahan baku terpakai (pemakaian produksi, nilai rata-rata bergerak) / porsi laku pada periode yang sama.
+// Bahan rusak, selisih opname, dan biaya operasional ditampilkan terpisah agar HPP murni.
+function hppSum(a,z,pred){
+  const its=[];S.outlets.forEach(o=>o.items.forEach(i=>{if(!i.libur&&pred(i.date))its.push(i)}));
+  const P=its.reduce((s,i)=>s+sq(i),0),Rev=its.reduce((s,i)=>s+iv(i),0),Q=invPer(a,z),bi=(S.biaya||[]).filter(x=>pred(x.date)).reduce((s,x)=>s+x.amt,0);
+  return{P,Rev,use:Q.use,oth:Q.beban-Q.use,bi,rows:[...Q.useRows].sort((x,y)=>y.v-x.v)};
+}
+const rpr=x=>rp(Math.round(x));
+function repHpp(){
+  const H=hppSum(pstart(),pend(),inP),P=H.P,hpp=P>0?H.use/P:0,harga=P>0?H.Rev/P:0,mg=harga-hpp,mgp=harga>0?mg/harga*100:0,hp=harga>0?Math.min(100,Math.max(0,hpp/harga*100)):0;
+  const ms=[...new Set(S.outlets.flatMap(o=>o.items.filter(i=>!i.libur).map(i=>i.date.slice(0,7))))].sort().reverse().slice(0,12);
+  const MR=ms.map(m=>({m,...hppSum(m+'-01',m+'-31',d=>d.startsWith(m))}));
+  const noUse=H.use<=0;
+  const hero=`<div class="hero hp"><small>${ic('box')}HPP per porsi · ${PLB[per]}</small><div class="hv">${P>0&&!noUse?'Rp '+rpr(hpp):'\u2013'}</div><div class="hd2"><span>${fq(P)} porsi laku</span>${P>0?`<span>Harga jual rata-rata Rp ${rpr(harga)}</span>`:''}${P>0&&!noUse?`<span>Margin kotor Rp ${rpr(mg)} (${pct1(mg,harga)}%)</span>`:''}</div>${P>0&&!noUse?`<div class="hpb"><i class="h" style="width:${hp}%"></i><i class="m" style="width:${100-hp}%"></i></div><div class="hpl"><span>HPP ${pct1(hpp,harga)}%</span><span>Margin ${pct1(mg,harga)}%</span></div>`:''}</div>`;
+  const tip=P<=0?'<div class="c"><span class="d">Belum ada porsi laku pada periode ini, jadi HPP belum bisa dihitung.</span></div>':(noUse?'<div class="c"><span class="d">Belum ada catatan <b>pemakaian bahan</b> pada periode ini. Catat lewat Inventori &gt; Pakai agar HPP per porsi terhitung.</span></div>':'');
+  const lab=(l,a,b,cls)=>`<tr${cls?` class="${cls}"`:''}><td>${l}</td><td class="n">${a}</td><td class="n">${b}</td></tr>`;
+  const net=mg-(P>0?H.oth/P:0)-(P>0?H.bi/P:0);
+  const tbl=P>0?`<div class="sec">Rincian per porsi</div><div class="c"><div class="tw"><table class="tb byt"><thead><tr><th>Komponen</th><th class="n">Per porsi</th><th class="n">Total (Rp)</th></tr></thead><tbody>${lab('Penjualan (laku)',rpr(harga),rp(H.Rev))}${lab('− HPP bahan baku',rpr(hpp),rp(Math.round(H.use)))}${lab('<b>= Margin kotor</b>','<b>'+rpr(mg)+'</b>','<b>'+rp(Math.round(H.Rev-H.use))+'</b>','sub')}${Math.abs(H.oth)>0.5?lab('− Rusak, terbuang, selisih stok',rpr(H.oth/P),rp(Math.round(H.oth))):''}${lab('− Biaya operasional',rpr(H.bi/P),rp(H.bi))}${lab('<b>= Laba bersih</b>','<b class="'+(net<0?'rd':'gr')+'">'+(net<0?'\u2212':'')+rpr(Math.abs(net))+'</b>','<b>'+(H.Rev-H.use-H.oth-H.bi<0?'\u2212':'')+rp(Math.abs(Math.round(H.Rev-H.use-H.oth-H.bi)))+'</b>','sub')}</tbody></table></div><div class="d" style="margin-top:8px">HPP = bahan baku terpakai \u00f7 porsi laku. Rusak/selisih stok dan biaya operasional dipisah supaya HPP murni.</div></div>`:'';
+  const bahan=H.rows.length&&P>0?`<div class="sec">HPP per bahan</div>`+H.rows.map(r=>`<div class="c rm"><div class="rmh"><b>${esc(r.nama)}</b><span class="osm hp">Rp ${rpr(r.v/P)} / porsi</span></div><div class="rmb hpbar"><i style="width:${Math.max(3,Math.round(r.v/H.use*100))}%"></i></div><div class="m">${fq(r.qty)} ${esc(r.sat)} terpakai \u00b7 Rp ${rp(Math.round(r.v))} \u00b7 ${pct1(r.v,H.use)}% dari HPP</div></div>`).join(''):'';
+  const bln=MR.length?`<div class="sec">HPP per bulan</div>`+MR.map(r=>{const h=r.P>0?r.use/r.P:0,hg=r.P>0?r.Rev/r.P:0,pp=hg>0?Math.min(100,h/hg*100):0;
+    return `<div class="c rm"><div class="rmh"><b>${blnR(r.m)}</b><span class="osm hp">${r.P>0&&r.use>0?'Rp '+rpr(h)+' / porsi':'\u2013'}</span></div>${r.P>0&&r.use>0?`<div class="rmb hpstk"><i class="h" style="width:${pp}%"></i><i class="m" style="width:${100-pp}%"></i></div>`:''}<div class="m">${fq(r.P)} porsi laku${r.P>0?' \u00b7 harga Rp '+rpr(hg):''}${r.P>0&&r.use>0?' \u00b7 margin '+pct1(hg-h,hg)+'%':''} \u00b7 bahan Rp ${rp(Math.round(r.use))}</div></div>`}).join(''):'';
+  return `<h1>Laporan</h1><p class="sub">HPP per porsi dari makanan yang laku</p>${rpvSeg()}${chipsP()}${hero}${msg?`<p><b>${msg}</b></p>`:''}${tip}
+  ${P>0?`<div class="acts"><button class="btn p s" data-a="copyhpp">${ic3('copy')}Salin laporan HPP</button></div>`:''}${tbl}${bahan}${bln}`;
+}
+function hppText(){
+  const H=hppSum(pstart(),pend(),inP),P=H.P,hpp=P>0?H.use/P:0,harga=P>0?H.Rev/P:0;
+  let t=`Bismillah, laporan HPP ${S.nama||'KonsiKu'} (${PLB[per]}) :\n\nHPP per porsi : Rp.${rpr(hpp)},-\nPorsi laku : ${fq(P)}\nHarga jual rata-rata : Rp.${rpr(harga)},-\nMargin kotor per porsi : Rp.${rpr(harga-hpp)},- (${pct1(harga-hpp,harga)}%)\n`;
+  if(H.rows.length)t+='\n*HPP per bahan*\n'+H.rows.map(r=>`- ${r.nama} : ${fq(r.qty)} ${r.sat}, Rp.${rp(Math.round(r.v))},- (Rp.${rpr(P>0?r.v/P:0)}/porsi)`).join('\n')+'\n';
+  const ms=[...new Set(S.outlets.flatMap(o=>o.items.filter(i=>!i.libur).map(i=>i.date.slice(0,7))))].sort().reverse().slice(0,12);
+  if(ms.length)t+='\n*Per bulan*\n'+ms.map(m=>{const x=hppSum(m+'-01',m+'-31',d=>d.startsWith(m));return `${blnR(m)} : HPP Rp.${rpr(x.P>0?x.use/x.P:0)}/porsi, ${fq(x.P)} porsi laku`}).join('\n')+'\n';
+  return t+'\nHPP = bahan baku terpakai dibagi porsi laku.\n';
+}
 function rep(){
+  if(RPV==='hpp')return repHpp();
   if(RPV==='retur')return repRetur();
   const cl=CL().filter(c=>inPer(c.p.date)),tb=(h,r,f)=>`<div class="tw"><table class="tb"><thead><tr>${h.map(x=>`<th${x[1]?` class="${x[1]}"`:''}>${x[0]}</th>`).join('')}</tr></thead><tbody>${r}</tbody>${f?`<tfoot>${f}</tfoot>`:''}</table></div>`;
   const IN=cl.reduce((a,c)=>a+c.p.amt,0),OW=S.outlets.reduce((s,o,oi)=>s+Math.max(0,due(oi)),0);
@@ -1809,6 +1847,7 @@ document.addEventListener('click',async e=>{
   else if(a==='rk'){rk=b.dataset.p;render()}
   else if(a==='phall'){PHA=!PHA;render()}
   else if(a==='rpv'){RPV=b.dataset.p;render();window.scrollTo(0,0)}
+  else if(a==='copyhpp'){msg=(await cp(hppText()))?'Laporan HPP tersalin':'Gagal menyalin laporan HPP';render()}
   else if(a==='copyret'){msg=(await cp(retText()))?'Laporan retur tersalin':'Gagal menyalin laporan retur';render()}
   else if(a==='hdet')hdDet(b.dataset.k)
   else if(a==='hday')hdDay(b.dataset.d,'Titipan tanggal '+fd(b.dataset.d),'hmon')
