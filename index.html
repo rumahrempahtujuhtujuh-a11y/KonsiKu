@@ -649,7 +649,7 @@ async function boot(){
     S=L;REV=lr;dirty=ld;norm();render();setStat('Offline: memakai salinan di perangkat ini')
   }else fail((res&&res.j&&res.j.error)||'Tidak bisa terhubung. Periksa internet.');
 }
-const APP_V='1.13',APP_D='26 Des 2026';
+const APP_V='1.14',APP_D='26 Des 2026';
 let tab='home',pre=0,msg='',per='bln',rk='all';
 const act=o=>o.items.filter(i=>!i.c);
 // Titipan: qty = dititipkan, sold = laku, ret = retur (tidak laku). Tagihan dihitung dari yang laku. Data lama (tanpa sold) dianggap laku semua. Masih di outlet = titipan - laku - retur.
@@ -758,9 +758,7 @@ function home(){
   ${card('list','Tertinggi',mx?sq(mx)+' porsi':'-',mx?fd(mx.date):'belum ada data',0,mx?'top':'')}
    ${card('cal','Titipan '+ML[now.getMonth()],'Rp '+rp(t),por+' porsi · '+days+' hari',0,'month')}${card('doc','Sudah diterima','Rp '+rp(PD),'periode berjalan',1,'paid')}
   </div>
-  <div class="grp"><span>Rincian</span><span class="gt"><a data-a="togall" data-v="1">Buka semua</a><a data-a="togall" data-v="0">Tutup semua</a></span></div>
-  ${fold('rec','Titipan terbaru',UL.length?UL.length+' belum lunas · Rp '+rp(ULsum):'Semua sudah lunas',recBody)}
-  ${ana()}`
+  ${fold('rec','Titipan terbaru',UL.length?UL.length+' belum lunas · Rp '+rp(ULsum):'Semua sudah lunas',recBody)}`
 }
 // Lipat/buka kelompok: kunci -> true/false (bila belum pernah diubah: terbuka jika masih ada tagihan)
 const FOLD={};
