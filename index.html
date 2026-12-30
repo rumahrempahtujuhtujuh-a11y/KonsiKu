@@ -463,6 +463,10 @@ body:has(.lkpage) main{margin:0 auto!important;max-width:440px!important;padding
 .wx{margin-left:auto;flex:none;display:flex;align-items:center;gap:6px;max-width:44%}.wx svg{width:36px;height:36px;flex:none}.wx b{display:block;font-size:1.05rem;line-height:1.2}.wx small{display:block;font-size:.66rem;line-height:1.25;opacity:.75}
 .lgi svg{width:28px;height:28px;vertical-align:middle;margin-right:5px}
 #lo svg{width:34px;height:34px;fill:none;stroke:none}
+#app .ph.phome{align-items:center;gap:8px}
+#app .phome .wx{gap:3px;max-width:none}#app .phome .wx small{font-size:.6rem;white-space:nowrap}#app .phome .wx svg{width:32px;height:32px}
+#app .ph.phome h1{font-size:1.1rem;line-height:1.3;white-space:nowrap;margin:0}
+#app .ph.phome .sub{display:none}
 </style>
 </head>
 <body>
@@ -524,7 +528,7 @@ const av=(oi,n)=>{const l=S&&S.outlets&&S.outlets[oi]&&S.outlets[oi].logo;return
 const ic=n=>`<svg viewBox="0 0 24 24">${I[n]}</svg>`;
 const TC={home:'#0E8FA0',out:'#F59E0B',pay:'#2D8CFF',bhn:'#7C4DFF',rep:'#F43F8E',biaya:'#EF4444',more:'#14B8A6'};
 let WX=null,WXat=0;
-function wx(){const p=document.querySelector('#app .ph');if(tab!=='home'||!p)return;
+function wx(){const p=document.querySelector('#app .ph');if(tab!=='home'||!p)return;p.classList.add('phome');
  if(Date.now()-WXat>6e5){WXat=Date.now();fetch('/api/cuaca').then(r=>r.ok?r.json():null).then(j=>{WX=j;wx()}).catch(()=>{WX=null})}
  const o=p.querySelector('.wx');if(o)o.remove();if(!WX)return;
  const d=String(WX.d),rain=/hujan|petir/i.test(d),sun=/^cerah/i.test(d),partly=/cerah berawan/i.test(d);
@@ -674,7 +678,7 @@ async function boot(){
     S=L;REV=lr;dirty=ld;norm();render();setStat('Offline: memakai salinan di perangkat ini')
   }else fail((res&&res.j&&res.j.error)||'Tidak bisa terhubung. Periksa internet.');
 }
-const APP_V='1.20',APP_D='30 Des 2026';
+const APP_V='1.21',APP_D='30 Des 2026';
 let tab='home',pre=0,msg='',per='bln',rk='all';
 const act=o=>o.items.filter(i=>!i.c);
 // Titipan: qty = dititipkan, sold = laku, ret = retur (tidak laku). Tagihan dihitung dari yang laku. Data lama (tanpa sold) dianggap laku semua. Masih di outlet = titipan - laku - retur.
