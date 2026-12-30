@@ -543,7 +543,7 @@ function wxArt(d,h){
  if(petir)s+='<path d="M27 22l-9 13h6l-3 12 12-16h-7l5-9z" fill="url(#k3ye)" stroke="#C97700"/>';
  if(kabut)s+='<path d="M6 34h32M11 40h31M7 46h25" stroke="#90A4AE" stroke-width="3" stroke-linecap="round"/>';
  return `<svg viewBox="0 0 48 48">${s}</svg>`}
-$('#lo').innerHTML=I3.logout;
+document.getElementById('lo').innerHTML=I3.logout;
 addEventListener('visibilitychange',()=>{if(!document.hidden)wx()});setInterval(()=>wx(),6e5);
 const ic3=(n,c,z)=>`<i class="i3${z?' '+z:''}">${I3[n]||ic(n)}</i>`;
 const DY=['Minggu','Senin','Selasa','Rabu','Kamis','Jum’at','Sabtu'];
@@ -674,7 +674,7 @@ async function boot(){
     S=L;REV=lr;dirty=ld;norm();render();setStat('Offline: memakai salinan di perangkat ini')
   }else fail((res&&res.j&&res.j.error)||'Tidak bisa terhubung. Periksa internet.');
 }
-const APP_V='1.19',APP_D='30 Des 2026';
+const APP_V='1.20',APP_D='30 Des 2026';
 let tab='home',pre=0,msg='',per='bln',rk='all';
 const act=o=>o.items.filter(i=>!i.c);
 // Titipan: qty = dititipkan, sold = laku, ret = retur (tidak laku). Tagihan dihitung dari yang laku. Data lama (tanpa sold) dianggap laku semua. Masih di outlet = titipan - laku - retur.
